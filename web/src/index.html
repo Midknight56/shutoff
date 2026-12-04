@@ -15,7 +15,6 @@
   <h1 class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v4H3z"/><circle cx="12" cy="7" r="4"/><path d="M11 3h2v6h-2z"/></svg>Shutoff</h1>
   <div class="supplies" role="group" aria-label="Supply">
     <button class="sup" data-supply="water" aria-pressed="true">Water</button>
-    <button class="sup" data-supply="hot" aria-pressed="false">Hot</button>
     <button class="sup" data-supply="power" aria-pressed="false">Power</button>
     <button class="sup" data-supply="gas" aria-pressed="false">Gas</button>
   </div>
@@ -23,7 +22,7 @@
 </header>
 <main class="layout">
   <section class="stage" aria-label="The house">
-    <p id="hint" class="hint">Tap what is leaking.</p>
+    <p class="stagehead"><span id="hint" class="hint">Tap what is leaking.</span><span id="which" class="which-house">Demo house (invented)</span></p>
     <div id="drawing" class="drawing"></div>
     <div id="mylist" class="mylist" hidden></div>
     <button id="whole" class="whole" hidden>Whole house</button>

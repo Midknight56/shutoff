@@ -35,6 +35,26 @@ VALVES = [
     ('dryer-gas-cock', 'laundry', 'gas', False, 'gas-main'),
 ]
 
+# Where to put a hand on each valve: the exact spot, written for a stranger in a hurry.
+SPOTS = {
+    'water-main': 'where the pipe comes through the front wall, left of the heater, blue lever',
+    'heater-cold-in': 'on the cold pipe just above the water heater',
+    'upstairs-cold-branch': 'on the pipe that rises into the ceiling, right of the heater, red tag',
+    'kitchen-cold-stop': 'under the sink, left side, behind the bin',
+    'laundry-cold-stop': 'behind the washer, blue handle',
+    'main-bath-toilet-stop': 'behind the toilet, low on the wall',
+    'kids-bath-toilet-stop': 'behind the toilet, low on the wall',
+    'old-garden-valve': 'by the back steps, under a round lid in the grass',
+    'hot-main-out': 'on the hot pipe on top of the water heater, red handle',
+    'kitchen-hot-stop': 'under the sink, right side',
+    'laundry-hot-stop': 'behind the washer, red handle',
+    'main-bath-hot-stop': 'under the sink, right side',
+    'gas-main': 'beside the gas meter, yellow lever',
+    'range-gas-cock': 'behind the range, low on the wall',
+    'furnace-gas-cock': 'on the gas pipe beside the furnace, yellow lever',
+    'dryer-gas-cock': 'behind the dryer, yellow lever',
+}
+
 # A valve fed by a fixture: (valve, fixture). The hot line starts at the water heater.
 HOT_SOURCES = [('hot-main-out', 'water-heater')]
 
@@ -158,15 +178,27 @@ PLANTED = {
 }
 
 
+def _slots(breakers):
+    """Number the breakers in each panel from the top: the main is the big switch at the top, then slot 1, 2, ..."""
+    seen = {}
+    for b in breakers:
+        if b['main']:
+            b['slot'], b['spot'] = None, 'the big switch at the top of the panel'
+        else:
+            seen[b['panel']] = seen.get(b['panel'], 0) + 1
+            b['slot'], b['spot'] = seen[b['panel']], f"slot {seen[b['panel']]}, counting from the top"
+    return breakers
+
+
 def demo():
     """The house as plain data (the faults included)."""
     return {
         'rooms': [dict(name=n, floor=f) for n, f in ROOMS],
-        'valves': [dict(name=n, room=r, supply=s, main=m, fed_by=fb) for n, r, s, m, fb in VALVES],
+        'valves': [dict(name=n, room=r, supply=s, main=m, fed_by=fb, spot=SPOTS[n]) for n, r, s, m, fb in VALVES],
         'hot_sources': [dict(valve=v, fixture=f) for v, f in HOT_SOURCES],
         'panels': [dict(name=n, room=r) for n, r in PANELS],
         'panel_feeds': [dict(panel=p, breaker=b) for p, b in PANEL_FEEDS],
-        'breakers': [dict(name=n, panel=p, amps=a, main=m) for n, p, a, m in BREAKERS],
+        'breakers': _slots([dict(name=n, panel=p, amps=a, main=m) for n, p, a, m in BREAKERS]),
         'fixtures': [dict(name=n, kind=k, room=r, critical=c, feeds=dict(fd)) for n, k, r, c, fd in FIXTURES],
         'no_picture': list(NO_PICTURE),
         'services': [dict(name=n, date=d, what=w, who=who, on=on) for n, d, w, who, on in SERVICES],
@@ -179,8 +211,9 @@ def fixed():
     for v in h['valves']:
         if v['name'] == 'old-garden-valve':
             v['fed_by'] = 'water-main'
-    h['breakers'] = [b for b in h['breakers'] if b['name'] != 'spare-breaker']
-    h['breakers'].append(dict(name='sump-pump-circuit', panel='main-panel', amps=15, main=False))
+    for b in h['breakers']:
+        if b['name'] == 'spare-breaker':   # the spare slot now carries the sump pump on its own
+            b.update(name='sump-pump-circuit', amps=15)
     for f in h['fixtures']:
         if f['name'] == 'attic-fan':
             f['feeds'] = {'power': 'bedroom-three-circuit'}

@@ -32,6 +32,13 @@ self.onmessage = async (e) => {
       out = run(q.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n'), e.data.params);
     } else if (op === 'raw') {
       out = run(e.data.q, e.data.params);
+    } else if (op === 'script') {
+      // open a saved house: the file replaces what is in the store
+      db.reset();
+      const envs = db.executeScript(e.data.text, null).map((t) => JSON.parse(t));
+      const bad = envs.find((x) => x.error);
+      if (bad) throw new Error(bad.error);
+      out = { ok: true };
     } else if (op === 'wipe') {
       db.reset();
       out = { ok: true };

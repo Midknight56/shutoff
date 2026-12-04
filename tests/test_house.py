@@ -44,7 +44,7 @@ def test_three_stores_agree(house):
     assert sum(a[0].values()) > 150
 
 
-BANNED = [r'ALL\s+SHORTEST', r'SHORTEST\s+\d', r'\(\s*\(\s*\)\s*-\s*\[[^\]]*\]\s*->\s*\([^)]*WHERE', r'nodes\s*\(']
+BANNED = [r'ALL\s+SHORTEST', r'SHORTEST\s+\d', r'\(\s*\(\s*\)\s*-\s*\[[^\]]*\]\s*->\s*\([^)]*WHERE']
 VARLEN = r'\[[^\]]*\*[^\]]*\]'
 
 
@@ -56,7 +56,12 @@ def test_queries_are_safe(fname):
         assert not re.search(b, s, re.I), f'{fname}: banned shape {b}'
     assert len(re.findall(VARLEN, s)) <= 1, f'{fname}: more than one variable-length pattern'
     for m in re.findall(VARLEN, s):
-        assert re.search(r'\*\d*\.\.\d+', m), f'{fname}: a variable-length pattern without an upper bound: {m}'
+        bound = re.search(r'\*\d*\.\.(\d+)', m)
+        assert bound and int(bound.group(1)) <= 12, f'{fname}: a walk with no upper bound, or one past 12: {m}'
+    if re.search(r'nodes\s*\(|relationships\s*\(', s):
+        # only to read the route of a bounded shortest path, in the RETURN, never to filter a walk
+        assert 'shortestPath' in s and 'WHERE' not in s.split('shortestPath', 1)[1], f'{fname}: path function outside a plain return'
+        assert not re.search(r'nodes\s*\(|relationships\s*\(', s.rsplit('RETURN', 1)[0]), f'{fname}: path function before RETURN'
     assert ';' not in s, f'{fname}: more than one statement'
     m = re.search(VARLEN, s)
     if m and 'shortestPath' not in s:
@@ -103,12 +108,6 @@ def test_one_feed_per_supply(house):
     assert store.ask(house, 'double-feeds') == []
 
 
-@pytest.mark.parametrize('fixture,valve', sorted(PLANTED['nearest_valve_for_leak'].items()))
-def test_nearest_control(house, fixture, valve):
-    found = checks.stop(house, fixture, 'water')
-    assert found and found[0]['control'] == valve
-
-
 @pytest.mark.parametrize('control,names', sorted(PLANTED['goes_off'].items()))
 def test_goes_off_exact(house, control, names):
     assert [x['name'] for x in checks.goes_off(house, control)] == names
@@ -139,3 +138,124 @@ def test_import_round_trip(tmp_path):
         assert checks.counts(a) == checks.counts(b)
     assert (tmp_path / 'mine.rl').exists()
     assert (out / 'Valve' / 'water-main.md').exists()
+
+
+# ---- fix round 1: hot and cold are separate feeds -------------------------------------------------------------
+
+LEAK_CASES = sorted((fx, feed, ctl) for fx, by in PLANTED['leak'].items() for feed, ctl in by.items())
+
+
+@pytest.mark.parametrize('fixture,feed,control', LEAK_CASES)
+def test_leak_answer_cuts_the_right_feed(house, fixture, feed, control):
+    r = checks.stop(house, fixture, feed)
+    assert r['options'] and r['options'][0]['control'] == control
+
+
+def test_shower_each_feed_cut(house):
+    """The shower has a cold feed and a hot feed. Each answer says which feed it cuts and which one stays."""
+    hot = checks.stop(house, 'main-bath-shower', 'hot')
+    assert hot['feeds'] == {'cold': 'upstairs-cold-branch', 'hot': 'hot-main-out'}
+    first = hot['options'][0]
+    assert (first['control'], first['cuts'], first['remains']) == ('hot-main-out', ['hot'], {'cold': 'upstairs-cold-branch'})
+    cold = checks.stop(house, 'main-bath-shower', 'cold')['options'][0]
+    assert (cold['control'], cold['cuts'], cold['remains']) == ('upstairs-cold-branch', ['cold'], {'hot': 'hot-main-out'})
+    # not sure which: only a control that cuts every feed is offered, and the nearest valve of each feed beside it
+    unknown = checks.stop(house, 'main-bath-shower', 'water')
+    assert [o['control'] for o in unknown['options']] == ['water-main']
+    assert unknown['options'][0]['cuts'] == ['cold', 'hot'] and unknown['options'][0]['remains'] == {}
+    assert unknown['nearest_each'] == ['upstairs-cold-branch', 'hot-main-out']
+    # the routes come from Relate, fixture first, in order
+    assert first['routes']['hot'] == ['main-bath-shower', 'hot-main-out']
+    assert unknown['options'][0]['routes']['hot'] == ['main-bath-shower', 'hot-main-out', 'water-heater',
+                                                       'heater-cold-in', 'water-main']
+    # closing one feed in a what-if cuts that feed only
+    assert [x for x in checks.whatif_close(house, 'hot-main-out') if x[0] == 'main-bath-shower'] == \
+        [('main-bath-shower', 'HOT_FROM')]
+    assert [x for x in checks.whatif_close(house, 'upstairs-cold-branch') if x[0] == 'main-bath-shower'] == \
+        [('main-bath-shower', 'WATER_FROM')]
+
+
+def test_heater_cold_cut_power_on(house):
+    """Cut the heater's cold inlet: the heater loses water but keeps power, and every hot tap loses hot water.
+    Power to the heater must not count as a way for hot water to reach a main."""
+    lost = checks.whatif_close(house, 'heater-cold-in')
+    assert ('water-heater', 'WATER_FROM') in lost and ('water-heater', 'POWER_FROM') not in lost
+    assert ('main-bath-shower', 'HOT_FROM') in lost and ('main-bath-shower', 'WATER_FROM') not in lost
+    assert len([x for x in lost if x[1] == 'HOT_FROM']) == 9
+    off = {x['name']: x for x in checks.goes_off(house, 'heater-cold-in')}
+    assert off['water-heater']['lost'] == ['cold'] and off['water-heater']['keeps'] == ['power']
+    assert off['main-bath-shower']['lost'] == ['hot'] and off['main-bath-shower']['keeps'] == ['cold']
+
+
+def test_breaker_cuts_power_only(house):
+    """The heater breaker stops the heater. It does not turn off the hot taps: they still run, only colder."""
+    assert [x['name'] for x in checks.goes_off(house, 'heater-breaker')] == ['water-heater']
+    assert checks.goes_off(house, 'heater-breaker')[0]['keeps'] == ['cold']
+
+
+def test_my_house_edit_remove_photo_and_feeds():
+    """The page's own-house queries, on an empty store: several feeds per fixture, a wrong feed type is refused,
+    a control can be edited and removed, and a photo replaces the old one."""
+    c = store.connect(':memory:')
+    ask = lambda q, **p: store.rows(c, store.load_query(q)[1], p)
+    ask('add-room', name='kitchen', floor='ground')
+    ask('add-room', name='basement', floor='basement')
+    for name, kind, supply, main, frm in [('water-main', 'Valve', 'water', True, ''),
+                                          ('cold-stop', 'Valve', 'water', False, 'water-main'),
+                                          ('hot-stop', 'Valve', 'hot', False, ''),
+                                          ('main-breaker', 'Breaker', 'power', True, ''),
+                                          ('wrong', 'Valve', 'gas', False, 'water-main')]:
+        ask('add-control', name=name, kind=kind, supply=supply, main=main, room='basement', **{'from': frm},
+            spot='by the meter')
+    links = lambda: sorted((r['from'], r['type'], r['to']) for r in ask('supply-links'))
+    assert ('wrong', 'GAS_FROM', 'water-main') not in links(), 'a gas valve was fed by a water valve'
+    # one fixture, three feeds; the power feed names a valve, so it is refused
+    ask('save-fixture', name='sink', kind='sink', critical=False, room='kitchen', cold='cold-stop', hot='hot-stop',
+        power='water-main', gas='')
+    assert [x for x in links() if x[0] == 'sink'] == [('sink', 'HOT_FROM', 'hot-stop'), ('sink', 'WATER_FROM', 'cold-stop')]
+    # edit: the cold stop moves to the kitchen and is now fed by nothing; its spot changes
+    ask('edit-control', name='cold-stop', main=False, room='kitchen', **{'from': ''}, spot='under the sink, left')
+    ctl = {r['name']: r for r in ask('controls')}
+    assert ctl['cold-stop']['room'] == 'kitchen' and ctl['cold-stop']['spot'] == 'under the sink, left'
+    assert ('cold-stop', 'WATER_FROM', 'water-main') not in links()
+    assert ('sink', 'WATER_FROM') in no_path_pairs(c)
+    # a photo, then a second photo: one picture only, the new one
+    ask('set-picture', name='cold-stop', file='data:image/jpeg;base64,AAAA')
+    ask('set-picture', name='cold-stop', file='data:image/jpeg;base64,BBBB')
+    assert {r['name']: r['picture'] for r in ask('controls')}['cold-stop'] == 'data:image/jpeg;base64,BBBB'
+    assert checks.counts(c)[0]['Picture'] == 1
+    # remove the control: its picture goes too, and the sink's cold feed is now a gap with no feed link
+    ask('remove-control', name='cold-stop')
+    assert 'cold-stop' not in {r['name'] for r in ask('controls')} and 'Picture' not in checks.counts(c)[0]
+    assert [x for x in links() if x[0] == 'sink'] == [('sink', 'HOT_FROM', 'hot-stop')]
+    ask('remove-fixture', name='sink')
+    assert 'Fixture' not in checks.counts(c)[0]
+    c.close()
+
+
+def no_path_pairs(conn):
+    return checks.no_path(conn)
+
+
+def test_import_writes_the_photos(tmp_path):
+    """A house exported from the page carries its photos as data URLs. The import writes each one as an image file
+    beside the store, and the store points at the file."""
+    import base64
+    png = base64.b64encode(b'\x89PNG\r\n\x1a\nfake').decode()
+    script = "\n".join([
+        "CREATE (:Room {name: 'kitchen', floor: 'ground'});",
+        "CREATE (:Valve {name: 'cold-stop', main: true, supply: 'water', spot: 'under the sink'});",
+        f"CREATE (:Picture {{name: 'cold-stop-photo', file: 'data:image/png;base64,{png}'}});",
+        "MATCH (a:Valve {name: 'cold-stop'}), (b:Room {name: 'kitchen'}) CREATE (a)-[:IN]->(b);",
+        "MATCH (a:Picture {name: 'cold-stop-photo'}), (b:Valve {name: 'cold-stop'}) CREATE (a)-[:SHOWS]->(b);",
+    ]) + "\n"
+    f = tmp_path / 'house.cypher'
+    f.write_text(script, encoding='utf-8')
+    r = subprocess.run([PY, '-m', 'shutoff', 'import', str(f), '--to', str(tmp_path / 'mine')], cwd=ROOT,
+                       capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    assert '1 photo' in r.stdout
+    photo = tmp_path / 'mine-pictures' / 'cold-stop-photo.png'
+    assert photo.read_bytes() == b'\x89PNG\r\n\x1a\nfake'
+    with store.connect(str(tmp_path / 'mine'), read_only=True) as c:
+        assert checks.controls(c)['cold-stop']['picture'] == 'mine-pictures/cold-stop-photo.png'

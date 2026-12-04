@@ -1,4 +1,4 @@
-"""Run one command under a hard memory cap and a time limit. Windows enforces the cap; the guard kills on time.
+"""Run one command under a hard memory cap and a time limit. The system enforces the cap; the guard kills on time.
 
 usage: python tools/guard.py [--mem-mb 1500] [--secs 60] -- <command> [args...]
        python tools/guard.py --selftest [<python to use for the child>]
@@ -11,93 +11,132 @@ How: the command starts suspended inside a Windows Job Object that has a memory 
 interpreter is its child, and a guard that watches one process sees 4 MB). When the job passes the cap, Windows
 refuses the allocation and the process fails. When the time limit passes, the guard ends the whole job.
 
+On Linux and macOS the command runs in its own process group. The guard reads the memory of the whole group 20
+times a second and ends the group when it passes the cap or the time limit. (An address space limit does not work
+here: Relate reserves a 64 MiB stack for each query thread, so the limit stops Relate before it uses real memory.)
+
 Exit code: the command's own code, or 99 when the guard ended it for time. The peak memory of the job is printed.
 """
 import ctypes
-import ctypes.wintypes as wt
 import subprocess
 import sys
 import time
 
-_k32 = ctypes.WinDLL('kernel32', use_last_error=True)
-_nt = ctypes.WinDLL('ntdll')
+if sys.platform == 'win32':
+    import ctypes.wintypes as wt
+
+    _k32 = ctypes.WinDLL('kernel32', use_last_error=True)
+    _nt = ctypes.WinDLL('ntdll')
 
 
-class _Basic(ctypes.Structure):
-    _fields_ = [('PerProcessUserTimeLimit', ctypes.c_longlong), ('PerJobUserTimeLimit', ctypes.c_longlong),
-                ('LimitFlags', wt.DWORD), ('MinimumWorkingSetSize', ctypes.c_size_t),
-                ('MaximumWorkingSetSize', ctypes.c_size_t), ('ActiveProcessLimit', wt.DWORD),
-                ('Affinity', ctypes.c_size_t), ('PriorityClass', wt.DWORD), ('SchedulingClass', wt.DWORD)]
+    class _Basic(ctypes.Structure):
+        _fields_ = [('PerProcessUserTimeLimit', ctypes.c_longlong), ('PerJobUserTimeLimit', ctypes.c_longlong),
+                    ('LimitFlags', wt.DWORD), ('MinimumWorkingSetSize', ctypes.c_size_t),
+                    ('MaximumWorkingSetSize', ctypes.c_size_t), ('ActiveProcessLimit', wt.DWORD),
+                    ('Affinity', ctypes.c_size_t), ('PriorityClass', wt.DWORD), ('SchedulingClass', wt.DWORD)]
 
 
-class _Io(ctypes.Structure):
-    _fields_ = [(n, ctypes.c_ulonglong) for n in ('ReadOperationCount', 'WriteOperationCount', 'OtherOperationCount',
-                                                  'ReadTransferCount', 'WriteTransferCount', 'OtherTransferCount')]
+    class _Io(ctypes.Structure):
+        _fields_ = [(n, ctypes.c_ulonglong) for n in ('ReadOperationCount', 'WriteOperationCount', 'OtherOperationCount',
+                                                      'ReadTransferCount', 'WriteTransferCount', 'OtherTransferCount')]
 
 
-class _Extended(ctypes.Structure):
-    _fields_ = [('BasicLimitInformation', _Basic), ('IoInfo', _Io), ('ProcessMemoryLimit', ctypes.c_size_t),
-                ('JobMemoryLimit', ctypes.c_size_t), ('PeakProcessMemoryUsed', ctypes.c_size_t),
-                ('PeakJobMemoryUsed', ctypes.c_size_t)]
+    class _Extended(ctypes.Structure):
+        _fields_ = [('BasicLimitInformation', _Basic), ('IoInfo', _Io), ('ProcessMemoryLimit', ctypes.c_size_t),
+                    ('JobMemoryLimit', ctypes.c_size_t), ('PeakProcessMemoryUsed', ctypes.c_size_t),
+                    ('PeakJobMemoryUsed', ctypes.c_size_t)]
 
 
-_EXTENDED_INFO = 9
-_LIMIT_JOB_MEMORY = 0x200
-_KILL_ON_JOB_CLOSE = 0x2000
-_CREATE_SUSPENDED = 0x4
+    _EXTENDED_INFO = 9
+    _LIMIT_JOB_MEMORY = 0x200
+    _KILL_ON_JOB_CLOSE = 0x2000
+    _CREATE_SUSPENDED = 0x4
 
-_k32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wt.LPCWSTR]
-_k32.CreateJobObjectW.restype = wt.HANDLE
-_k32.SetInformationJobObject.argtypes = [wt.HANDLE, ctypes.c_int, ctypes.c_void_p, wt.DWORD]
-_k32.SetInformationJobObject.restype = wt.BOOL
-_k32.QueryInformationJobObject.argtypes = [wt.HANDLE, ctypes.c_int, ctypes.c_void_p, wt.DWORD, ctypes.c_void_p]
-_k32.QueryInformationJobObject.restype = wt.BOOL
-_k32.AssignProcessToJobObject.argtypes = [wt.HANDLE, wt.HANDLE]
-_k32.AssignProcessToJobObject.restype = wt.BOOL
-_k32.TerminateJobObject.argtypes = [wt.HANDLE, wt.UINT]
-_k32.TerminateJobObject.restype = wt.BOOL
-_k32.CloseHandle.argtypes = [wt.HANDLE]
-_nt.NtResumeProcess.argtypes = [wt.HANDLE]
-
-
-def _peak_mb(job):
-    info = _Extended()
-    if not _k32.QueryInformationJobObject(job, _EXTENDED_INFO, ctypes.byref(info), ctypes.sizeof(info), None):
-        return 0.0
-    return info.PeakJobMemoryUsed / (1024 * 1024)
+    _k32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wt.LPCWSTR]
+    _k32.CreateJobObjectW.restype = wt.HANDLE
+    _k32.SetInformationJobObject.argtypes = [wt.HANDLE, ctypes.c_int, ctypes.c_void_p, wt.DWORD]
+    _k32.SetInformationJobObject.restype = wt.BOOL
+    _k32.QueryInformationJobObject.argtypes = [wt.HANDLE, ctypes.c_int, ctypes.c_void_p, wt.DWORD, ctypes.c_void_p]
+    _k32.QueryInformationJobObject.restype = wt.BOOL
+    _k32.AssignProcessToJobObject.argtypes = [wt.HANDLE, wt.HANDLE]
+    _k32.AssignProcessToJobObject.restype = wt.BOOL
+    _k32.TerminateJobObject.argtypes = [wt.HANDLE, wt.UINT]
+    _k32.TerminateJobObject.restype = wt.BOOL
+    _k32.CloseHandle.argtypes = [wt.HANDLE]
+    _nt.NtResumeProcess.argtypes = [wt.HANDLE]
 
 
-def run(cmd, mem_mb=1500, secs=60):
-    """Return (exit code, peak MB of the whole job, reason or None)."""
-    job = _k32.CreateJobObjectW(None, None)
-    if not job:
-        raise OSError(ctypes.get_last_error(), 'CreateJobObjectW failed')
-    info = _Extended()
-    info.BasicLimitInformation.LimitFlags = _LIMIT_JOB_MEMORY | _KILL_ON_JOB_CLOSE
-    info.JobMemoryLimit = mem_mb * 1024 * 1024
-    if not _k32.SetInformationJobObject(job, _EXTENDED_INFO, ctypes.byref(info), ctypes.sizeof(info)):
-        raise OSError(ctypes.get_last_error(), 'SetInformationJobObject failed')
-    proc = subprocess.Popen(cmd, creationflags=_CREATE_SUSPENDED)
-    if not _k32.AssignProcessToJobObject(job, int(proc._handle)):
-        proc.kill()
-        raise OSError(ctypes.get_last_error(), 'AssignProcessToJobObject failed; the command was not started')
-    _nt.NtResumeProcess(int(proc._handle))
-    start, reason = time.monotonic(), None
-    while proc.poll() is None:
-        if time.monotonic() - start > secs:
-            reason = f'time passed the limit of {secs} s'
-            _k32.TerminateJobObject(job, 99)
-            proc.wait(timeout=20)
-            break
-        time.sleep(0.1)
-    peak = _peak_mb(job)
-    code = 99 if reason else proc.returncode
-    if not reason and peak >= mem_mb * 0.97:
-        reason = f'the job reached the memory cap of {mem_mb} MB (Windows refused more)'
-    _k32.CloseHandle(job)
-    if reason:
-        print(f'GUARD: {reason}. Peak {peak:.0f} MB after {time.monotonic() - start:.1f} s.', file=sys.stderr, flush=True)
-    return code, peak, reason
+    def _peak_mb(job):
+        info = _Extended()
+        if not _k32.QueryInformationJobObject(job, _EXTENDED_INFO, ctypes.byref(info), ctypes.sizeof(info), None):
+            return 0.0
+        return info.PeakJobMemoryUsed / (1024 * 1024)
+
+
+    def run(cmd, mem_mb=1500, secs=60):
+        """Return (exit code, peak MB of the whole job, reason or None)."""
+        job = _k32.CreateJobObjectW(None, None)
+        if not job:
+            raise OSError(ctypes.get_last_error(), 'CreateJobObjectW failed')
+        info = _Extended()
+        info.BasicLimitInformation.LimitFlags = _LIMIT_JOB_MEMORY | _KILL_ON_JOB_CLOSE
+        info.JobMemoryLimit = mem_mb * 1024 * 1024
+        if not _k32.SetInformationJobObject(job, _EXTENDED_INFO, ctypes.byref(info), ctypes.sizeof(info)):
+            raise OSError(ctypes.get_last_error(), 'SetInformationJobObject failed')
+        proc = subprocess.Popen(cmd, creationflags=_CREATE_SUSPENDED)
+        if not _k32.AssignProcessToJobObject(job, int(proc._handle)):
+            proc.kill()
+            raise OSError(ctypes.get_last_error(), 'AssignProcessToJobObject failed; the command was not started')
+        _nt.NtResumeProcess(int(proc._handle))
+        start, reason = time.monotonic(), None
+        while proc.poll() is None:
+            if time.monotonic() - start > secs:
+                reason = f'time passed the limit of {secs} s'
+                _k32.TerminateJobObject(job, 99)
+                proc.wait(timeout=20)
+                break
+            time.sleep(0.1)
+        peak = _peak_mb(job)
+        code = 99 if reason else proc.returncode
+        if not reason and peak >= mem_mb * 0.97:
+            reason = f'the job reached the memory cap of {mem_mb} MB (Windows refused more)'
+        _k32.CloseHandle(job)
+        if reason:
+            print(f'GUARD: {reason}. Peak {peak:.0f} MB after {time.monotonic() - start:.1f} s.', file=sys.stderr, flush=True)
+        return code, peak, reason
+
+else:
+    import os
+    import signal
+
+    def _group_rss_mb(pgid):
+        """Resident memory of every process in the group, from ps (the same on Linux and macOS)."""
+        out = subprocess.run(['ps', '-A', '-o', 'pgid=,rss='], capture_output=True, text=True).stdout
+        kb = sum(int(r) for g, r in (line.split() for line in out.splitlines() if line.strip()) if int(g) == pgid)
+        return kb / 1024
+
+    def run(cmd, mem_mb=1500, secs=60):
+        """Return (exit code, peak MB of the whole process group, reason or None)."""
+        proc = subprocess.Popen(cmd, start_new_session=True)
+        start, reason, peak = time.monotonic(), None, 0.0
+        while proc.poll() is None:
+            peak = max(peak, _group_rss_mb(proc.pid))
+            if peak > mem_mb:
+                reason = f'the job reached the memory cap of {mem_mb} MB (the guard stopped it)'
+            elif time.monotonic() - start > secs:
+                reason = f'time passed the limit of {secs} s'
+            if reason:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                proc.wait(timeout=20)
+                break
+            time.sleep(0.05)
+        code = 99 if reason else proc.returncode
+        if reason:
+            print(f'GUARD: {reason}. Peak {peak:.0f} MB after {time.monotonic() - start:.1f} s.', file=sys.stderr, flush=True)
+        return code, peak, reason
 
 
 def selftest(python):
@@ -112,9 +151,13 @@ def selftest(python):
     ok2 = code == 99 and time.monotonic() - t < 10
     print(f'time test: exit {code} after {time.monotonic() - t:.1f} s, {"PASS" if ok2 else "FAIL"}')
     time.sleep(1.0)
-    left = subprocess.run(['powershell', '-NoProfile', '-Command',
-                           "@(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*time.sleep(60)*' -and $_.Name -like 'python*' }).Count"],
-                          capture_output=True, text=True).stdout.strip()
+    if sys.platform == 'win32':
+        left = subprocess.run(['powershell', '-NoProfile', '-Command',
+                               "@(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*time.sleep(60)*' -and $_.Name -like 'python*' }).Count"],
+                              capture_output=True, text=True).stdout.strip()
+    else:
+        found = subprocess.run(['pgrep', '-f', 'time.sleep[(]60[)]'], capture_output=True, text=True).stdout.split()
+        left = str(len(found))
     ok3 = left == '0'
     print(f'no child left alive after the time stop: {left} left, {"PASS" if ok3 else "FAIL"}')
     code, peak, reason = run([python, '-c', 'print("ok")'], mem_mb=600, secs=10)

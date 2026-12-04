@@ -24,8 +24,8 @@
 - [[Breaker/bedroom-three-circuit]]
 - [[Breaker/smoke-alarms]]
 - [[Breaker/garage-subpanel-feed]]
+- [[Breaker/sump-pump-circuit]]
 - [[Breaker/garage-door-circuit]]
 - [[Breaker/garage-outlets]]
 - [[Breaker/car-charger]]
-- [[Breaker/sump-pump-circuit]]
 

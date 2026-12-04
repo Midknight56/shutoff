@@ -2,6 +2,7 @@
 type: Valve
 main: false
 name: laundry-hot-stop
+spot: behind the washer, red handle
 supply: hot
 HOT_FROM:
   - "[[Valve/hot-main-out]]"

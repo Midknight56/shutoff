@@ -122,3 +122,33 @@ code { background: var(--bg); padding: 2px 6px; border-radius: 6px; font-size: 1
 .card { max-width: 340px; }
 .house .flag .disc, .house .flag .diamond, .house .flag rect:first-child { stroke: var(--danger); stroke-width: 4; stroke-dasharray: 4 3; }
 .brk small { white-space: nowrap; }
+
+/* fix round 1: which water, feeds, routes, the house badge, my house list */
+.stagehead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.stagehead .hint { margin: 0; }
+.which-house { padding: 4px 12px; border-radius: 14px; font-size: 14px; font-weight: 800; letter-spacing: .4px;
+  border: 2px solid var(--accent); color: var(--accent); }
+.which-house.mine { background: var(--power); border-color: var(--power); color: var(--bg); }
+.which { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.which span { color: var(--soft); font-weight: 700; margin-right: 4px; }
+.which button { min-height: 44px; padding: 6px 14px; border-radius: 22px; border: 2px solid var(--line); background: transparent; font-weight: 700; }
+.which button[data-feed="cold"] { --c: var(--water); } .which button[data-feed="hot"] { --c: var(--hot); } .which button[data-feed="water"] { --c: var(--accent); }
+.which button { border-color: color-mix(in srgb, var(--c) 55%, transparent); color: var(--c); }
+.which button[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: var(--bg); }
+.feeds { margin: 4px 0; } .cuts { font-weight: 700; margin: 4px 0; } .cuts.warn { color: var(--danger); }
+.spot { margin: 2px 0 6px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.spot::before { content: "Where: "; font-weight: 800; color: var(--accent); }
+.unavailable { color: var(--danger); font-weight: 700; }
+.chip.partial { border-style: dashed; } .pairhint { margin: 10px 0 0; color: var(--soft); }
+.feedsbtn, .ghost { min-height: 48px; padding: 10px 16px; border-radius: 10px; border: 2px solid var(--accent); background: transparent; color: var(--accent); font-weight: 800; margin-top: 12px; }
+.form .ghost { color: var(--ink); border-color: var(--line); background: transparent; }
+.routes { padding-left: 22px; margin: 8px 0; } .routes li { margin: 0 0 12px; } .routes small { color: var(--soft); margin-left: 6px; }
+.hops { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
+.hop { font-style: normal; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 10px; color: var(--bg); }
+.hop::after { content: " \2192"; }
+.hop.sup-water { background: var(--water); } .hop.sup-hot { background: var(--hot); } .hop.sup-power { background: var(--power); } .hop.sup-gas { background: var(--gas); }
+.things { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.things li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .things li > span { flex: 1 1 140px; }
+.things small { color: var(--soft); }
+.things button { min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 2px solid var(--accent); background: transparent; color: var(--accent); font-weight: 700; }
+.things button.ghost { border-color: var(--line); color: var(--ink); margin-top: 0; }

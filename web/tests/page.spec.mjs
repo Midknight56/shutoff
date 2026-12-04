@@ -9,11 +9,19 @@ import { fileURLToPath } from 'node:url';
 const WEB = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const ROOT = path.dirname(WEB);
 const PY = process.platform === 'win32' ? path.join(ROOT, '.venv', 'Scripts', 'python.exe') : path.join(ROOT, '.venv', 'bin', 'python');
+const GUARD = path.join(ROOT, 'tools', 'guard.py');
+// a 1 by 1 pixel PNG: the photo a test owner attaches
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+
+// Every CLI call from these tests runs under the memory guard, like every other Relate run.
+function cli(args) {
+  return execFileSync(PY, ['-I', GUARD, '--mem-mb', '1500', '--secs', '60', '--', PY, '-m', 'shutoff', ...args],
+    { cwd: ROOT, encoding: 'utf8' });
+}
 
 function storeCounts() {
   // read from the notes store itself through the CLI, not from the seed
-  const out = execFileSync(PY, ['-m', 'shutoff', 'check', '--json'], { cwd: ROOT, encoding: 'utf8' });
-  return JSON.parse(out).nodes;
+  return JSON.parse(cli(['check', '--json'])).nodes;
 }
 
 async function open(page) {
@@ -26,27 +34,82 @@ test('the page shows the same counts as the store', async ({ page }) => {
   const counts = JSON.parse(await page.locator('body').getAttribute('data-counts'));
   expect(counts).toEqual(storeCounts());
   await expect(page.locator('.fixture')).toHaveCount(counts.Fixture);
+  await expect(page.locator('#which')).toHaveText('Demo house (invented)');
 });
 
-test('a tap on a fixture lights its route and names the nearest valve', async ({ page }) => {
+test('a tap on a fixture lights its route and names the valve; cold, hot or not sure', async ({ page }) => {
   await open(page);
   await page.click('[data-name="kitchen-tap"]');
+  // not sure which water: only a valve that cuts both feeds is the answer
+  await expect(page.locator('.do span')).toHaveText('water main');
+  await expect(page.locator('.feeds')).toHaveText('It has 2 feeds: cold water from kitchen cold stop, hot water from kitchen hot stop.');
+  await expect(page.locator('.offline b').first()).toHaveText('15');
+  await page.click('[data-feed="cold"]');
   await expect(page.locator('.do span')).toHaveText('kitchen cold stop');
+  await expect(page.locator('.cuts')).toHaveText('Cuts cold water only. Hot water still comes from kitchen hot stop.');
   await expect(page.locator('.route')).toHaveCount(1);
   await expect(page.locator('[data-name="kitchen-cold-stop"]')).toHaveClass(/pulse/);
   await expect(page.locator('.offline b').first()).toHaveText('2');
   await expect(page.locator('[data-name="fridge-ice-maker"]')).toHaveClass(/off/);
-  // the main is one tap away: 15 things go off
-  await page.click('[data-pick="water-main"]');
-  await expect(page.locator('.offline b').first()).toHaveText('15');
+  await expect(page.locator('[data-name="kitchen-tap"]')).not.toHaveClass(/off/);
+  await expect(page.locator('.spot')).toHaveText('under the sink, left side, behind the bin');
 });
 
-test('four steps across two supplies: the shower depends on the heater breaker', async ({ page }) => {
+test('the shower: each feed cut on its own, and the valve that cuts both', async ({ page }) => {
   await open(page);
-  const r = await page.evaluate(() => window.shutoff.ask('depends-on', { fixture: 'main-bath-shower' }));
-  const steps = Object.fromEntries(r.map((x) => [x.control, x.steps]));
-  expect(steps['main-breaker']).toBe(4);
-  expect(steps['heater-breaker']).toBe(3);
+  await page.click('[data-name="main-bath-shower"]');
+  await expect(page.locator('.do span')).toHaveText('water main');
+  await expect(page.locator('.cuts')).toHaveText('Cuts cold water and hot water.');
+  // the hot route Relate returned runs through the heater to the main
+  await expect(page.locator('.route[data-hop="water-heater>heater-cold-in"]')).toHaveCount(1);
+  await expect(page.locator('[data-pick="hot-main-out"] small')).toContainText('hot only');
+  await expect(page.locator('[data-pick="upstairs-cold-branch"] small')).toContainText('cold only');
+  // pick a valve that cuts one feed while not sure: the page warns which feed still runs
+  await page.click('[data-pick="hot-main-out"]');
+  await expect(page.locator('.cuts.warn')).toHaveText('Cuts hot water only. Cold water still comes from upstairs cold branch.');
+  // the hot side
+  await page.click('[data-feed="hot"]');
+  await expect(page.locator('.do span')).toHaveText('hot main out');
+  await expect(page.locator('.cuts')).not.toHaveClass(/warn/);
+  await expect(page.locator('.route[data-hop="main-bath-shower>hot-main-out"]')).toHaveCount(1);
+  // the cold side
+  await page.click('[data-feed="cold"]');
+  await expect(page.locator('.do span')).toHaveText('upstairs cold branch');
+  await expect(page.locator('.cuts')).toHaveText('Cuts cold water only. Hot water still comes from hot main out.');
+  // not sure: the nearest valve of each feed together also stop it
+  await page.click('[data-feed="water"]');
+  await page.click('[data-pick="pair"]');
+  await expect(page.locator('.do span')).toHaveText(['upstairs cold branch', 'hot main out']);
+  await expect(page.locator('.cuts')).toHaveText('Cuts cold water and hot water.');
+});
+
+test('what feeds this: the ordered route Relate returns, shower to heater to breaker', async ({ page }) => {
+  await open(page);
+  await page.click('[data-name="main-bath-shower"]');
+  await page.click('#feeds-btn');
+  const far = page.locator('.routes li[data-control="main-breaker"]');
+  await expect(far).toHaveAttribute('data-steps', '4');
+  await expect(far.locator('.hops')).toHaveText(/main bath shower\s*hot water\s*hot main out\s*hot water\s*water heater\s*power\s*heater breaker\s*power\s*main breaker/);
+  await expect(page.locator('.route[data-hop="water-heater>heater-breaker"]')).toHaveClass(/sup-power/);
+  await expect(page.locator('.route[data-hop="main-bath-shower>hot-main-out"]')).toHaveClass(/sup-hot/);
+  await expect(page.locator('.routes li')).toHaveCount(6);
+});
+
+test('a failed impact question says "Impact unavailable", never 0', async ({ page }) => {
+  await page.route('**/queries.json', async (route) => {
+    const res = await route.fetch();
+    const q = await res.json();
+    q['goes-off'] = 'MATCH (c {name: $control}) RETURN nope(c) AS name';
+    await route.fulfill({ response: res, json: q });
+  });
+  await open(page);
+  await page.click('[data-name="kitchen-tap"]');
+  await expect(page.locator('.do span')).toHaveText('water main');
+  await expect(page.locator('.offline.unavailable')).toContainText('Impact unavailable');
+  await expect(page.locator('.offline b')).toHaveCount(0);
+  await expect(page.locator('[data-pick="water-main"] small')).toContainText('impact unavailable');
+  await page.click('#leak');
+  await expect(page.locator('.offline.unavailable')).toContainText('Impact unavailable');
 });
 
 test('a finding in the gaps tab opens its answer', async ({ page }) => {
@@ -69,49 +132,100 @@ test('freeze test: a runaway query is stopped and the page still answers', async
   await expect(page.locator('.do span')).toHaveText('kitchen hot stop');
 });
 
-test('my house: the browser store keeps what I add across a reload, and the export imports', async ({ page }) => {
+test('my house: photo, exact spot, two feeds, change, remove, comes back after a reload, export and import', async ({ page }) => {
+  test.setTimeout(120000);
   await open(page);
   await page.click('[data-tab="mine"]');
   await page.click('#go-mine');
   await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+  const ready = () => page.waitForSelector('#panel[data-busy="0"] #f-room');
+  const status = (t) => expect(page.locator('#status')).toHaveText(t);
   await page.click('[data-tab="mine"]');
-  await page.waitForSelector('#panel[data-busy="0"] #f-room');
+  await ready();
   await page.fill('#f-room input[name=name]', 'Basement');
   await page.selectOption('#f-room select[name=floor]', 'basement');
   await page.click('#f-room button');
-  await expect(page.locator('#status')).toHaveText('Saved basement.');
-  await page.waitForSelector('#panel[data-busy="0"] #f-room');
+  await status('Saved basement.');
+  await ready();
   await page.fill('#f-control input[name=name]', 'Water main');
   await page.check('#f-control input[name=main]');
+  await page.fill('#f-control input[name=spot]', 'behind the furnace, blue lever');
+  await page.setInputFiles('#f-control input[name=photo]', { name: 'valve.png', mimeType: 'image/png', buffer: PNG });
   await page.click('#f-control button');
-  await expect(page.locator('#status')).toHaveText('Saved water main.');
-  await page.waitForSelector('#panel[data-busy="0"] #f-room');
+  await status('Saved water main.');
+  await ready();
+  await page.fill('#f-fixture input[name=name]', 'Water heater');
+  await page.selectOption('#f-fixture select[name=kind]', 'appliance');
+  await page.selectOption('#f-fixture select[name=cold]', 'water-main');
+  await page.click('#f-fixture button');
+  await status('Saved water heater.');
+  await ready();
+  await page.fill('#f-control input[name=name]', 'Heater out');
+  await page.selectOption('#f-control select[name=supply]', 'hot');
+  await page.selectOption('#f-control select[name=from]', 'water-heater');
+  await page.click('#f-control button');
+  await status('Saved heater out.');
+  await ready();
+  // one fixture, two feeds
   await page.fill('#f-fixture input[name=name]', 'Laundry tub');
   await page.selectOption('#f-fixture select[name=kind]', 'sink');
-  await page.selectOption('#f-fixture select[name=from]', 'water-main');
+  await page.selectOption('#f-fixture select[name=cold]', 'water-main');
+  await page.selectOption('#f-fixture select[name=hot]', 'heater-out');
   await page.click('#f-fixture button');
-  await expect(page.locator('#status')).toHaveText('Saved laundry tub.');
+  await status('Saved laundry tub.');
+  // the last opened house comes back after a reload
   await page.reload();
   await page.waitForSelector('body[data-ready="1"]');
-  await page.click('[data-tab="mine"]');
-  await page.click('#go-mine');
-  await page.waitForSelector('#panel[data-busy="0"] #f-room');
+  await expect(page.locator('#which')).toHaveText('My house');
   await expect(page.locator('#mylist [data-ctl="water-main"]')).toHaveCount(1);
   await page.click('#mylist [data-fx="laundry-tub"]');
   await expect(page.locator('.do span')).toHaveText('water main');
-  // export, then import with the CLI: same counts
+  await expect(page.locator('.cuts')).toHaveText('Cuts cold water and hot water.');
+  await expect(page.locator('.spot')).toHaveText('behind the furnace, blue lever');
+  await expect(page.locator('img.card')).toHaveAttribute('src', /^data:image\/jpeg;base64,/);
+  await page.click('[data-feed="hot"]');
+  await expect(page.locator('.do span')).toHaveText('heater out');
+  // change a control: a new spot
   await page.click('[data-tab="mine"]');
-  await page.waitForSelector('#panel[data-busy="0"] #export');
+  await ready();
+  await page.click('[data-edit-ctl="water-main"]');
+  await ready();
+  await expect(page.locator('#f-control input[name=name]')).toHaveValue('water-main');
+  await page.fill('#f-control input[name=spot]', 'left of the furnace, blue lever');
+  await page.click('#f-control button');
+  await status('Saved water main.');
+  // export: the file carries the photo, and the CLI import writes it out
+  await ready();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shutoff-'));
   const file = path.join(dir, 'house.cypher');
   await dl.saveAs(file);
-  execFileSync(PY, ['-m', 'shutoff', 'import', file, '--to', path.join(dir, 'mine')], { cwd: ROOT });
-  const out = JSON.parse(execFileSync(PY, ['-m', 'shutoff', '--store', path.join(dir, 'mine'), 'check', '--json'], { cwd: ROOT, encoding: 'utf8' }));
-  expect(out.nodes).toEqual({ Room: 1, Valve: 1, Fixture: 1 });
-  expect(out.links).toEqual({ IN: 2, WATER_FROM: 1 });
+  const text = fs.readFileSync(file, 'utf8');
+  expect(text).toContain("spot: 'left of the furnace, blue lever'");
+  expect(text).toMatch(/file: 'data:image\/jpeg;base64,/);
+  expect(cli(['import', file, '--to', path.join(dir, 'mine')])).toContain('1 photo');
+  const out = JSON.parse(cli(['--store', path.join(dir, 'mine'), 'check', '--json']));
+  expect(out.nodes).toEqual({ Room: 1, Valve: 2, Fixture: 2, Picture: 1 });
+  expect(out.links).toEqual({ IN: 4, WATER_FROM: 2, HOT_FROM: 2, SHOWS: 1 });
+  expect(fs.readdirSync(path.join(dir, 'mine-pictures'))).toEqual(['water-main-photo.jpg']);
+  // remove a control: two taps; the tub keeps only its cold feed
+  await page.click('[data-del-ctl="heater-out"]');
+  await expect(page.locator('[data-del-ctl="heater-out"]')).toHaveText('Tap again to remove');
+  await page.click('[data-del-ctl="heater-out"]');
+  await status('Removed heater out.');
+  await ready();
+  await expect(page.locator('[data-del-ctl="heater-out"]')).toHaveCount(0);
+  // open the saved file on this device again: the house comes back whole
+  await page.setInputFiles('#f-import input[name=file]', file);
+  await page.click('#f-import button');
+  await status('Opened house.cypher.');
+  await ready();
+  const counts = JSON.parse(await page.locator('body').getAttribute('data-counts'));
+  expect(counts).toEqual({ Fixture: 2, Picture: 1, Room: 1, Valve: 2 });
   fs.rmSync(dir, { recursive: true, force: true });
   await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+  await page.click('#go-demo');
+  await expect(page.locator('#which')).toHaveText('Demo house (invented)');
 });
 
 test('phone: nothing spills off a 360 px screen, buttons are big enough, a tap zooms then answers', async ({ browser }) => {
@@ -127,7 +241,11 @@ test('phone: nothing spills off a 360 px screen, buttons are big enough, a tap z
   await page.click('[data-name="washer"]');
   await expect(page.locator('#whole')).toBeVisible();
   await page.click('[data-name="washer"]');
+  await expect(page.locator('.do span')).toHaveText('water main');
+  await page.click('[data-feed="cold"]');
   await expect(page.locator('.do span')).toHaveText('laundry cold stop');
+  const spill = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(spill).toBeLessThanOrEqual(0);
   await ctx.close();
 });
 
@@ -142,6 +260,6 @@ test('offline: after one visit the page works with no network', async ({ browser
   await page.reload();
   await page.waitForSelector('body[data-ready="1"]', { timeout: 20000 });
   await page.click('[data-name="kitchen-tap"]');
-  await expect(page.locator('.do span')).toHaveText('kitchen cold stop');
+  await expect(page.locator('.do span')).toHaveText('water main');
   await ctx.close();
 });

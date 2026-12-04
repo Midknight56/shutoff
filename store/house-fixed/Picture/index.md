@@ -40,8 +40,8 @@
 - [[Picture/bedroom-three-circuit-card]]
 - [[Picture/smoke-alarms-card]]
 - [[Picture/garage-subpanel-feed-card]]
+- [[Picture/sump-pump-circuit-card]]
 - [[Picture/garage-door-circuit-card]]
 - [[Picture/garage-outlets-card]]
 - [[Picture/car-charger-card]]
-- [[Picture/sump-pump-circuit-card]]
 

@@ -68,14 +68,16 @@ def write_house(conn, house):
         x('UNWIND $rows AS r CREATE (:Panel {name: r.name})', rows=house['panels'])
         x('UNWIND $rows AS r MATCH (p:Panel {name: r.name}), (room:Room {name: r.room}) CREATE (p)-[:IN]->(room)',
           rows=house['panels'])
-        x('UNWIND $rows AS r CREATE (:Valve {name: r.name, supply: r.supply, main: r.main})', rows=house['valves'])
+        x('UNWIND $rows AS r CREATE (:Valve {name: r.name, supply: r.supply, main: r.main, spot: r.spot})',
+          rows=house['valves'])
         x('UNWIND $rows AS r MATCH (v:Valve {name: r.name}), (room:Room {name: r.room}) CREATE (v)-[:IN]->(room)',
           rows=house['valves'])
         for v in house['valves']:
             if v['fed_by']:
                 x(f"MATCH (a:Valve {{name: $a}}), (b:Valve {{name: $b}}) CREATE (a)-[:{TYPES[v['supply']]}]->(b)",
                   a=v['name'], b=v['fed_by'])
-        x('UNWIND $rows AS r CREATE (:Breaker {name: r.name, amps: r.amps, main: r.main})', rows=house['breakers'])
+        x('UNWIND $rows AS r CREATE (:Breaker {name: r.name, amps: r.amps, main: r.main, slot: r.slot, spot: r.spot})',
+          rows=house['breakers'])
         x('UNWIND $rows AS r MATCH (b:Breaker {name: r.name}), (p:Panel {name: r.panel})-[:IN]->(room:Room) '
           'CREATE (b)-[:IN_PANEL]->(p), (b)-[:IN]->(room)', rows=house['breakers'])
         main = {b['panel']: b['name'] for b in house['breakers'] if b['main']}

@@ -309,869 +309,869 @@
   "embeddings": {},
   "files": {
     "Breaker/basement-circuit.md": {
-      "len": 178,
-      "crc": 2419236059,
-      "mtime": 1796358765722209400
+      "len": 224,
+      "crc": 2997519737,
+      "mtime": 1796389846034051000
     },
     "Breaker/bedroom-three-circuit.md": {
-      "len": 183,
-      "crc": 6807329,
-      "mtime": 1796358765722711100
+      "len": 229,
+      "crc": 775164403,
+      "mtime": 1796389846034552600
     },
     "Breaker/bedroom-two-circuit.md": {
-      "len": 181,
-      "crc": 3114427348,
-      "mtime": 1796358765723717300
+      "len": 227,
+      "crc": 1879282851,
+      "mtime": 1796389846035551000
     },
     "Breaker/car-charger.md": {
-      "len": 167,
-      "crc": 366566714,
-      "mtime": 1796358765724761700
+      "len": 211,
+      "crc": 488615862,
+      "mtime": 1796389846036050800
     },
     "Breaker/dining-room-circuit.md": {
-      "len": 181,
-      "crc": 512272164,
-      "mtime": 1796358765725248600
+      "len": 227,
+      "crc": 3005147516,
+      "mtime": 1796389846036552000
     },
     "Breaker/dishwasher-circuit.md": {
-      "len": 180,
-      "crc": 3112602209,
-      "mtime": 1796358765727301300
+      "len": 224,
+      "crc": 2347239617,
+      "mtime": 1796389846037052100
     },
     "Breaker/dryer-circuit.md": {
-      "len": 175,
-      "crc": 2414057578,
-      "mtime": 1796358765727814200
+      "len": 221,
+      "crc": 1392387865,
+      "mtime": 1796389846037551700
     },
     "Breaker/entry-lights.md": {
-      "len": 174,
-      "crc": 1559261288,
-      "mtime": 1796358765728821000
+      "len": 220,
+      "crc": 878037227,
+      "mtime": 1796389846038554100
     },
     "Breaker/freezer-circuit.md": {
-      "len": 177,
-      "crc": 694455936,
-      "mtime": 1796358765729330700
+      "len": 223,
+      "crc": 2251011047,
+      "mtime": 1796389846039557900
     },
     "Breaker/fridge-circuit.md": {
-      "len": 176,
-      "crc": 3682025242,
-      "mtime": 1796358765730843300
+      "len": 220,
+      "crc": 1679876595,
+      "mtime": 1796389846040058000
     },
     "Breaker/furnace-circuit.md": {
-      "len": 177,
-      "crc": 1032418085,
-      "mtime": 1796358765731841300
+      "len": 221,
+      "crc": 3567825580,
+      "mtime": 1796389846040558000
     },
     "Breaker/garage-door-circuit.md": {
-      "len": 175,
-      "crc": 3847341341,
-      "mtime": 1796358765732344100
+      "len": 219,
+      "crc": 2181203889,
+      "mtime": 1796389846041058200
     },
     "Breaker/garage-outlets.md": {
-      "len": 170,
-      "crc": 3614507136,
-      "mtime": 1796358765732843800
+      "len": 214,
+      "crc": 210344572,
+      "mtime": 1796389846042057200
     },
     "Breaker/garage-subpanel-feed.md": {
-      "len": 182,
-      "crc": 4085485932,
-      "mtime": 1796358765734353100
+      "len": 228,
+      "crc": 1790949183,
+      "mtime": 1796389846042557000
     },
     "Breaker/half-bath-circuit.md": {
-      "len": 179,
-      "crc": 2973877376,
-      "mtime": 1796358765735357500
+      "len": 225,
+      "crc": 3741430534,
+      "mtime": 1796389846043058000
     },
     "Breaker/heater-breaker.md": {
-      "len": 176,
-      "crc": 3926961928,
-      "mtime": 1796358765735357500
+      "len": 220,
+      "crc": 3756981042,
+      "mtime": 1796389846043058000
     },
     "Breaker/kids-bath-circuit.md": {
-      "len": 179,
-      "crc": 2103806286,
-      "mtime": 1796358765737897400
+      "len": 225,
+      "crc": 3020668303,
+      "mtime": 1796389846044564500
     },
     "Breaker/kitchen-counter-1.md": {
-      "len": 179,
-      "crc": 3647471949,
-      "mtime": 1796358765738905000
+      "len": 223,
+      "crc": 1036003096,
+      "mtime": 1796389846044564500
     },
     "Breaker/kitchen-counter-2.md": {
-      "len": 179,
-      "crc": 2415117694,
-      "mtime": 1796358765739910800
+      "len": 223,
+      "crc": 273711532,
+      "mtime": 1796389846046070300
     },
     "Breaker/living-room-circuit.md": {
-      "len": 181,
-      "crc": 594871848,
-      "mtime": 1796358765739910800
+      "len": 227,
+      "crc": 1155074668,
+      "mtime": 1796389846046571000
     },
     "Breaker/main-bath-circuit.md": {
-      "len": 179,
-      "crc": 3887888295,
-      "mtime": 1796358765740918500
+      "len": 225,
+      "crc": 393167999,
+      "mtime": 1796389846047071000
     },
     "Breaker/main-breaker.md": {
-      "len": 131,
-      "crc": 673746169,
-      "mtime": 1796358765742466800
+      "len": 176,
+      "crc": 934217488,
+      "mtime": 1796389846047570300
     },
     "Breaker/microwave-circuit.md": {
-      "len": 179,
-      "crc": 39824722,
-      "mtime": 1796358765742973400
+      "len": 223,
+      "crc": 941967445,
+      "mtime": 1796389846048570800
     },
     "Breaker/primary-bedroom-circuit.md": {
-      "len": 185,
-      "crc": 3031095982,
-      "mtime": 1796358765743983500
+      "len": 231,
+      "crc": 1600841652,
+      "mtime": 1796389846049070300
     },
     "Breaker/range-circuit.md": {
-      "len": 175,
-      "crc": 1105285756,
-      "mtime": 1796358765744990700
+      "len": 219,
+      "crc": 2701523266,
+      "mtime": 1796389846049571400
     },
     "Breaker/smoke-alarms.md": {
-      "len": 174,
-      "crc": 2006630023,
-      "mtime": 1796358765745995900
+      "len": 220,
+      "crc": 2093362623,
+      "mtime": 1796389846050071300
     },
     "Breaker/spare-breaker.md": {
-      "len": 175,
-      "crc": 2315019948,
-      "mtime": 1796358765746999700
+      "len": 221,
+      "crc": 2019200371,
+      "mtime": 1796389846051071000
     },
     "Breaker/washer-circuit.md": {
-      "len": 176,
-      "crc": 293143930,
-      "mtime": 1796358765747996100
+      "len": 220,
+      "crc": 4267072469,
+      "mtime": 1796389846051573200
     },
     "Fixture/attic-fan.md": {
       "len": 89,
       "crc": 3272988637,
-      "mtime": 1796358765749004200
+      "mtime": 1796389846051573200
     },
     "Fixture/bedroom-three-lights.md": {
       "len": 163,
       "crc": 1314566347,
-      "mtime": 1796358765749509700
+      "mtime": 1796389846052921900
     },
     "Fixture/bedroom-three-outlets.md": {
       "len": 165,
       "crc": 3867893473,
-      "mtime": 1796358765750009100
+      "mtime": 1796389846052921900
     },
     "Fixture/bedroom-two-lights.md": {
       "len": 157,
       "crc": 2863116774,
-      "mtime": 1796358765751522100
+      "mtime": 1796389846053924700
     },
     "Fixture/bedroom-two-outlets.md": {
       "len": 159,
       "crc": 1886794276,
-      "mtime": 1796358765752019900
+      "mtime": 1796389846054928100
     },
     "Fixture/car-charger-plug.md": {
       "len": 145,
       "crc": 2846254853,
-      "mtime": 1796358765753025800
+      "mtime": 1796389846054928100
     },
     "Fixture/chest-freezer.md": {
       "len": 147,
       "crc": 3562975463,
-      "mtime": 1796358765754029700
+      "mtime": 1796389846055932300
     },
     "Fixture/dining-room-lights.md": {
       "len": 157,
       "crc": 2510266226,
-      "mtime": 1796358765754530000
+      "mtime": 1796389846056435600
     },
     "Fixture/dining-room-outlets.md": {
       "len": 159,
       "crc": 1666708991,
-      "mtime": 1796358765755532800
+      "mtime": 1796389846056435600
     },
     "Fixture/dishwasher.md": {
       "len": 190,
       "crc": 2243664158,
-      "mtime": 1796358765756539300
+      "mtime": 1796389846057438600
     },
     "Fixture/doorbell.md": {
       "len": 137,
       "crc": 743149861,
-      "mtime": 1796358765757046100
+      "mtime": 1796389846058442500
     },
     "Fixture/dryer.md": {
       "len": 178,
       "crc": 2225774794,
-      "mtime": 1796358765758043800
+      "mtime": 1796389846058941600
     },
     "Fixture/entry-lights-fixture.md": {
       "len": 146,
       "crc": 3382220610,
-      "mtime": 1796358765759049400
+      "mtime": 1796389846059442100
     },
     "Fixture/fridge-ice-maker.md": {
       "len": 150,
       "crc": 1163266381,
-      "mtime": 1796358765759553600
+      "mtime": 1796389846059942500
     },
     "Fixture/fridge.md": {
       "len": 138,
       "crc": 856773443,
-      "mtime": 1796358765760556700
+      "mtime": 1796389846060942500
     },
     "Fixture/furnace.md": {
       "len": 188,
       "crc": 2703548041,
-      "mtime": 1796358765761564300
+      "mtime": 1796389846060942500
     },
     "Fixture/garage-door-opener.md": {
       "len": 155,
       "crc": 1489532639,
-      "mtime": 1796358765762574800
+      "mtime": 1796389846061945700
     },
     "Fixture/garage-lights.md": {
       "len": 147,
       "crc": 2973384624,
-      "mtime": 1796358765763077700
+      "mtime": 1796389846062449100
     },
     "Fixture/garage-outlets-wall.md": {
       "len": 149,
       "crc": 2697180872,
-      "mtime": 1796358765764078200
+      "mtime": 1796389846063452100
     },
     "Fixture/garden-tap.md": {
       "len": 134,
       "crc": 282486319,
-      "mtime": 1796358765764078200
+      "mtime": 1796389846063955400
     },
     "Fixture/gas-range.md": {
       "len": 182,
       "crc": 3762694721,
-      "mtime": 1796358765765589900
+      "mtime": 1796389846064455500
     },
     "Fixture/half-bath-fan.md": {
       "len": 145,
       "crc": 524093264,
-      "mtime": 1796358765766589300
+      "mtime": 1796389846064955900
     },
     "Fixture/half-bath-lights.md": {
       "len": 151,
       "crc": 1606102120,
-      "mtime": 1796358765766589300
+      "mtime": 1796389846065456000
     },
     "Fixture/half-bath-sink.md": {
       "len": 177,
       "crc": 2975368102,
-      "mtime": 1796358765768100900
+      "mtime": 1796389846065956000
     },
     "Fixture/half-bath-toilet.md": {
       "len": 142,
       "crc": 2942891836,
-      "mtime": 1796358765769107700
+      "mtime": 1796389846066955300
     },
     "Fixture/hall-lights-upstairs.md": {
       "len": 159,
       "crc": 3495408416,
-      "mtime": 1796358765769612400
+      "mtime": 1796389846067456100
     },
     "Fixture/kettle-outlet.md": {
       "len": 147,
       "crc": 3018862691,
-      "mtime": 1796358765771124100
+      "mtime": 1796389846068455400
     },
     "Fixture/kids-bath-fan.md": {
       "len": 145,
       "crc": 3884028617,
-      "mtime": 1796358765772130900
+      "mtime": 1796389846068955900
     },
     "Fixture/kids-bath-lights.md": {
       "len": 151,
       "crc": 3982241670,
-      "mtime": 1796358765772636400
+      "mtime": 1796389846069955900
     },
     "Fixture/kids-bath-sink.md": {
       "len": 187,
       "crc": 946024006,
-      "mtime": 1796358765773643500
+      "mtime": 1796389846069955900
     },
     "Fixture/kids-bath-toilet.md": {
       "len": 153,
       "crc": 947603664,
-      "mtime": 1796358765774647800
+      "mtime": 1796389846070959000
     },
     "Fixture/kids-bath-tub.md": {
       "len": 185,
       "crc": 635640560,
-      "mtime": 1796358765775654500
+      "mtime": 1796389846071962600
     },
     "Fixture/kitchen-lights.md": {
       "len": 149,
       "crc": 2984319469,
-      "mtime": 1796358765776660700
+      "mtime": 1796389846072462200
     },
     "Fixture/kitchen-outlets-left.md": {
       "len": 154,
       "crc": 3116314150,
-      "mtime": 1796358765777162700
+      "mtime": 1796389846072962900
     },
     "Fixture/kitchen-outlets-right.md": {
       "len": 155,
       "crc": 1103796502,
-      "mtime": 1796358765778170200
+      "mtime": 1796389846073462800
     },
     "Fixture/kitchen-tap.md": {
       "len": 182,
       "crc": 196087702,
-      "mtime": 1796358765779174800
+      "mtime": 1796389846074463200
     },
     "Fixture/laundry-lights.md": {
       "len": 144,
       "crc": 676084895,
-      "mtime": 1796358765780175600
+      "mtime": 1796389846074963000
     },
     "Fixture/living-room-lights.md": {
       "len": 157,
       "crc": 1377975767,
-      "mtime": 1796358765781181700
+      "mtime": 1796389846075462700
     },
     "Fixture/living-room-outlets.md": {
       "len": 159,
       "crc": 1261623559,
-      "mtime": 1796358765782182000
+      "mtime": 1796389846075963200
     },
     "Fixture/main-bath-fan.md": {
       "len": 145,
       "crc": 2650609692,
-      "mtime": 1796358765782681900
+      "mtime": 1796389846076966600
     },
     "Fixture/main-bath-lights.md": {
       "len": 151,
       "crc": 1041772077,
-      "mtime": 1796358765784188900
+      "mtime": 1796389846077470200
     },
     "Fixture/main-bath-shower.md": {
       "len": 191,
       "crc": 3402075734,
-      "mtime": 1796358765785187500
+      "mtime": 1796389846077470200
     },
     "Fixture/main-bath-sink.md": {
       "len": 193,
       "crc": 1266926471,
-      "mtime": 1796358765786187300
+      "mtime": 1796389846078524600
     },
     "Fixture/main-bath-toilet.md": {
       "len": 153,
       "crc": 3220477840,
-      "mtime": 1796358765786687300
+      "mtime": 1796389846078524600
     },
     "Fixture/microwave.md": {
       "len": 145,
       "crc": 1994909173,
-      "mtime": 1796358765787689700
+      "mtime": 1796389846079979600
     },
     "Fixture/outdoor-tap.md": {
       "len": 129,
       "crc": 2727320881,
-      "mtime": 1796358765788192800
+      "mtime": 1796389846080392500
     },
     "Fixture/porch-light.md": {
       "len": 137,
       "crc": 326836581,
-      "mtime": 1796358765789195500
+      "mtime": 1796389846080999800
     },
     "Fixture/primary-bedroom-lights.md": {
       "len": 169,
       "crc": 1279973989,
-      "mtime": 1796358765789699000
+      "mtime": 1796389846081503700
     },
     "Fixture/primary-bedroom-outlets.md": {
       "len": 171,
       "crc": 1055848679,
-      "mtime": 1796358765791204500
+      "mtime": 1796389846082503500
     },
     "Fixture/range-hood.md": {
       "len": 142,
       "crc": 1041060058,
-      "mtime": 1796358765791705200
+      "mtime": 1796389846082503500
     },
     "Fixture/rec-room-lights.md": {
       "len": 151,
       "crc": 3780877308,
-      "mtime": 1796358765793214500
+      "mtime": 1796389846083507000
     },
     "Fixture/rec-room-outlets.md": {
       "len": 153,
       "crc": 3548983985,
-      "mtime": 1796358765793598200
+      "mtime": 1796389846084010400
     },
     "Fixture/rec-room-tv.md": {
       "len": 150,
       "crc": 846927795,
-      "mtime": 1796358765794602000
+      "mtime": 1796389846084510700
     },
     "Fixture/smoke-alarm-basement.md": {
       "len": 151,
       "crc": 3894958180,
-      "mtime": 1796358765795106200
+      "mtime": 1796389846084510700
     },
     "Fixture/smoke-alarm-ground.md": {
       "len": 142,
       "crc": 828255708,
-      "mtime": 1796358765796615100
+      "mtime": 1796389846086016800
     },
     "Fixture/smoke-alarm-upstairs.md": {
       "len": 150,
       "crc": 2899847516,
-      "mtime": 1796358765797114300
+      "mtime": 1796389846086016800
     },
     "Fixture/sump-pump.md": {
       "len": 143,
       "crc": 2500972312,
-      "mtime": 1796358765798116500
+      "mtime": 1796389846087019800
     },
     "Fixture/tool-charger.md": {
       "len": 142,
       "crc": 955643894,
-      "mtime": 1796358765799121000
+      "mtime": 1796389846087524200
     },
     "Fixture/towel-warmer.md": {
       "len": 150,
       "crc": 1894737140,
-      "mtime": 1796358765800121900
+      "mtime": 1796389846088523500
     },
     "Fixture/utility-lights.md": {
       "len": 151,
       "crc": 1636700030,
-      "mtime": 1796358765801125900
+      "mtime": 1796389846089023400
     },
     "Fixture/utility-sink.md": {
       "len": 178,
       "crc": 81121607,
-      "mtime": 1796358765801625900
+      "mtime": 1796389846089524100
     },
     "Fixture/washer.md": {
       "len": 228,
       "crc": 1518282808,
-      "mtime": 1796358765802628800
+      "mtime": 1796389846090024000
     },
     "Fixture/water-heater.md": {
       "len": 193,
       "crc": 4205678144,
-      "mtime": 1796358765803132400
+      "mtime": 1796389846091023300
     },
     "Fixture/workshop-lights.md": {
       "len": 148,
       "crc": 3337756416,
-      "mtime": 1796358765805169400
+      "mtime": 1796389846091523300
     },
     "Fixture/workshop-outlets.md": {
       "len": 150,
       "crc": 2121614133,
-      "mtime": 1796358765807681100
+      "mtime": 1796389846092023200
     },
     "Panel/garage-panel.md": {
       "len": 116,
       "crc": 4256933276,
-      "mtime": 1796358765808688500
+      "mtime": 1796389846092523800
     },
     "Panel/main-panel.md": {
       "len": 69,
       "crc": 2060819149,
-      "mtime": 1796358765810191300
+      "mtime": 1796389846094023100
     },
     "Picture/basement-circuit-card.md": {
       "len": 128,
       "crc": 1061215812,
-      "mtime": 1796358765811699100
+      "mtime": 1796389846094523400
     },
     "Picture/bedroom-two-circuit-card.md": {
       "len": 137,
       "crc": 2216084944,
-      "mtime": 1796358765812698900
+      "mtime": 1796389846095023900
     },
     "Picture/car-charger-card.md": {
       "len": 113,
       "crc": 1290587047,
-      "mtime": 1796358765813698700
+      "mtime": 1796389846095523500
     },
     "Picture/dining-room-circuit-card.md": {
       "len": 137,
       "crc": 535181000,
-      "mtime": 1796358765814198800
+      "mtime": 1796389846096523300
     },
     "Picture/dishwasher-circuit-card.md": {
       "len": 134,
       "crc": 2202021434,
-      "mtime": 1796358765815701300
+      "mtime": 1796389846097024100
     },
     "Picture/dryer-circuit-card.md": {
       "len": 119,
       "crc": 1893343241,
-      "mtime": 1796358765816205000
+      "mtime": 1796389846097717200
     },
     "Picture/entry-lights-card.md": {
       "len": 116,
       "crc": 4221899495,
-      "mtime": 1796358765817207500
+      "mtime": 1796389846098221300
     },
     "Picture/freezer-circuit-card.md": {
       "len": 125,
       "crc": 2926837885,
-      "mtime": 1796358765818210600
+      "mtime": 1796389846098720700
     },
     "Picture/fridge-circuit-card.md": {
       "len": 122,
       "crc": 2642685913,
-      "mtime": 1796358765819212800
+      "mtime": 1796389846099720500
     },
     "Picture/furnace-circuit-card.md": {
       "len": 125,
       "crc": 1984263748,
-      "mtime": 1796358765820217200
+      "mtime": 1796389846100220200
     },
     "Picture/furnace-gas-cock-card.md": {
       "len": 126,
       "crc": 3877193330,
-      "mtime": 1796358765821215700
+      "mtime": 1796389846100720300
     },
     "Picture/garage-door-circuit-card.md": {
       "len": 137,
       "crc": 1869808589,
-      "mtime": 1796358765822218300
+      "mtime": 1796389846100720300
     },
     "Picture/garage-outlets-card.md": {
       "len": 122,
       "crc": 3087433573,
-      "mtime": 1796358765822721500
+      "mtime": 1796389846101723300
     },
     "Picture/garage-subpanel-feed-card.md": {
       "len": 140,
       "crc": 3557038171,
-      "mtime": 1796358765823724100
+      "mtime": 1796389846102726800
     },
     "Picture/gas-main-card.md": {
       "len": 102,
       "crc": 387596670,
-      "mtime": 1796358765824727000
+      "mtime": 1796389846102726800
     },
     "Picture/half-bath-circuit-card.md": {
       "len": 131,
       "crc": 1320889328,
-      "mtime": 1796358765824727000
+      "mtime": 1796389846103777500
     },
     "Picture/heater-breaker-card.md": {
       "len": 122,
       "crc": 395672280,
-      "mtime": 1796358765826771900
+      "mtime": 1796389846103777500
     },
     "Picture/heater-cold-in-card.md": {
       "len": 120,
       "crc": 3709410633,
-      "mtime": 1796358765827277200
+      "mtime": 1796389846105252800
     },
     "Picture/hot-main-out-card.md": {
       "len": 114,
       "crc": 3179708464,
-      "mtime": 1796358765827778500
+      "mtime": 1796389846105753000
     },
     "Picture/kids-bath-circuit-card.md": {
       "len": 131,
       "crc": 1407115128,
-      "mtime": 1796358765829790700
+      "mtime": 1796389846106254900
     },
     "Picture/kitchen-cold-stop-card.md": {
       "len": 129,
       "crc": 3681269831,
-      "mtime": 1796358765830791200
+      "mtime": 1796389846107257400
     },
     "Picture/kitchen-counter-1-card.md": {
       "len": 131,
       "crc": 4072521615,
-      "mtime": 1796358765831290400
+      "mtime": 1796389846108260600
     },
     "Picture/kitchen-counter-2-card.md": {
       "len": 131,
       "crc": 1225612318,
-      "mtime": 1796358765831793700
+      "mtime": 1796389846108761600
     },
     "Picture/kitchen-hot-stop-card.md": {
       "len": 126,
       "crc": 3442720977,
-      "mtime": 1796358765833304800
+      "mtime": 1796389846109260800
     },
     "Picture/laundry-cold-stop-card.md": {
       "len": 129,
       "crc": 3131404690,
-      "mtime": 1796358765834307500
+      "mtime": 1796389846109760400
     },
     "Picture/laundry-hot-stop-card.md": {
       "len": 126,
       "crc": 950575158,
-      "mtime": 1796358765834805700
+      "mtime": 1796389846110762500
     },
     "Picture/living-room-circuit-card.md": {
       "len": 137,
       "crc": 157463862,
-      "mtime": 1796358765835804800
+      "mtime": 1796389846111265400
     },
     "Picture/main-bath-circuit-card.md": {
       "len": 131,
       "crc": 3293838217,
-      "mtime": 1796358765836804900
+      "mtime": 1796389846111765400
     },
     "Picture/main-bath-hot-stop-card.md": {
       "len": 132,
       "crc": 3169088739,
-      "mtime": 1796358765836804900
+      "mtime": 1796389846112268100
     },
     "Picture/main-bath-toilet-stop-card.md": {
       "len": 141,
       "crc": 219273683,
-      "mtime": 1796358765837808800
+      "mtime": 1796389846113265200
     },
     "Picture/main-breaker-card.md": {
       "len": 116,
       "crc": 1064530210,
-      "mtime": 1796358765839362900
+      "mtime": 1796389846113765400
     },
     "Picture/microwave-circuit-card.md": {
       "len": 131,
       "crc": 167998515,
-      "mtime": 1796358765839866100
+      "mtime": 1796389846113765400
     },
     "Picture/old-garden-valve-card.md": {
       "len": 126,
       "crc": 3394655185,
-      "mtime": 1796358765841375400
+      "mtime": 1796389846114768300
     },
     "Picture/primary-bedroom-circuit-card.md": {
       "len": 149,
       "crc": 1958982430,
-      "mtime": 1796358765842395200
+      "mtime": 1796389846115271700
     },
     "Picture/range-circuit-card.md": {
       "len": 119,
       "crc": 2087417596,
-      "mtime": 1796358765842900600
+      "mtime": 1796389846116271300
     },
     "Picture/range-gas-cock-card.md": {
       "len": 120,
       "crc": 487560318,
-      "mtime": 1796358765844422800
+      "mtime": 1796389846116774500
     },
     "Picture/smoke-alarms-card.md": {
       "len": 116,
       "crc": 2592818661,
-      "mtime": 1796358765845423200
+      "mtime": 1796389846117274400
     },
     "Picture/spare-breaker-card.md": {
       "len": 119,
       "crc": 2963661533,
-      "mtime": 1796358765846423200
+      "mtime": 1796389846118277200
     },
     "Picture/upstairs-cold-branch-card.md": {
       "len": 138,
       "crc": 1575438502,
-      "mtime": 1796358765846921000
+      "mtime": 1796389846118780400
     },
     "Picture/washer-circuit-card.md": {
       "len": 122,
       "crc": 999110290,
-      "mtime": 1796358765847920400
+      "mtime": 1796389846118780400
     },
     "Picture/water-main-card.md": {
       "len": 108,
       "crc": 87833055,
-      "mtime": 1796358765848926800
+      "mtime": 1796389846119782600
     },
     "Room/attic.md": {
       "len": 44,
       "crc": 2227472632,
-      "mtime": 1796358765849931900
+      "mtime": 1796389846120286200
     },
     "Room/bedroom-three.md": {
       "len": 52,
       "crc": 2199166966,
-      "mtime": 1796358765850937700
+      "mtime": 1796389846121285300
     },
     "Room/bedroom-two.md": {
       "len": 50,
       "crc": 1533952795,
-      "mtime": 1796358765851446700
+      "mtime": 1796389846121755700
     },
     "Room/dining-room.md": {
       "len": 51,
       "crc": 1413505608,
-      "mtime": 1796358765852959700
+      "mtime": 1796389846122260200
     },
     "Room/entry.md": {
       "len": 45,
       "crc": 2103758139,
-      "mtime": 1796358765853459200
+      "mtime": 1796389846123119400
     },
     "Room/garage.md": {
       "len": 46,
       "crc": 3431939353,
-      "mtime": 1796358765854462500
+      "mtime": 1796389846123625300
     },
     "Room/half-bath.md": {
       "len": 49,
       "crc": 1443986334,
-      "mtime": 1796358765855962700
+      "mtime": 1796389846124364400
     },
     "Room/kids-bath.md": {
       "len": 48,
       "crc": 4223563396,
-      "mtime": 1796358765857467200
+      "mtime": 1796389846125642900
     },
     "Room/kitchen.md": {
       "len": 47,
       "crc": 691063802,
-      "mtime": 1796358765858478100
+      "mtime": 1796389846126143200
     },
     "Room/laundry.md": {
       "len": 49,
       "crc": 3808200062,
-      "mtime": 1796358765859487500
+      "mtime": 1796389846126642800
     },
     "Room/living-room.md": {
       "len": 51,
       "crc": 1924718429,
-      "mtime": 1796358765859987700
+      "mtime": 1796389846127643000
     },
     "Room/main-bath.md": {
       "len": 48,
       "crc": 2729600637,
-      "mtime": 1796358765860990300
+      "mtime": 1796389846128142300
     },
     "Room/primary-bedroom.md": {
       "len": 54,
       "crc": 3604563803,
-      "mtime": 1796358765862502100
+      "mtime": 1796389846128642600
     },
     "Room/rec-room.md": {
       "len": 50,
       "crc": 2065583477,
-      "mtime": 1796358765862999600
+      "mtime": 1796389846129142800
     },
     "Room/utility-room.md": {
       "len": 54,
       "crc": 1838497020,
-      "mtime": 1796358765863999500
+      "mtime": 1796389846129644800
     },
     "Room/workshop.md": {
       "len": 50,
       "crc": 3526129396,
-      "mtime": 1796358765865006700
+      "mtime": 1796389846130642300
     },
     "Room/yard.md": {
       "len": 45,
       "crc": 2263846872,
-      "mtime": 1796358765866012400
+      "mtime": 1796389846131141800
     },
     "Service/furnace-service-2026.md": {
       "len": 155,
       "crc": 3994331107,
-      "mtime": 1796358765866514700
+      "mtime": 1796389846131644900
     },
     "Service/heater-flush-2026.md": {
       "len": 151,
       "crc": 1369268812,
-      "mtime": 1796358765867514900
+      "mtime": 1796389846132143100
     },
     "Service/panel-check-2025.md": {
       "len": 179,
       "crc": 3533887729,
-      "mtime": 1796358765869527800
+      "mtime": 1796389846133643400
     },
     "Service/sump-test-2026.md": {
       "len": 155,
       "crc": 3526216110,
-      "mtime": 1796358765870027100
+      "mtime": 1796389846134146100
     },
     "Valve/dryer-gas-cock.md": {
-      "len": 127,
-      "crc": 3594888696,
-      "mtime": 1796358765871540000
+      "len": 164,
+      "crc": 2098585202,
+      "mtime": 1796389846134644800
     },
     "Valve/furnace-gas-cock.md": {
-      "len": 134,
-      "crc": 1531971368,
-      "mtime": 1796358765872546300
+      "len": 189,
+      "crc": 1374508312,
+      "mtime": 1796389846135648000
     },
     "Valve/gas-main.md": {
-      "len": 90,
-      "crc": 514188037,
-      "mtime": 1796358765873051500
+      "len": 131,
+      "crc": 2603319139,
+      "mtime": 1796389846136152200
     },
     "Valve/heater-cold-in.md": {
-      "len": 138,
-      "crc": 879463172,
-      "mtime": 1796358765874056500
+      "len": 189,
+      "crc": 1743459819,
+      "mtime": 1796389846136152200
     },
     "Valve/hot-main-out.md": {
-      "len": 136,
-      "crc": 1043564336,
-      "mtime": 1796358765875064700
+      "len": 197,
+      "crc": 940472401,
+      "mtime": 1796389846137659400
     },
     "Valve/kids-bath-toilet-stop.md": {
-      "len": 152,
-      "crc": 323556570,
-      "mtime": 1796358765877061700
+      "len": 193,
+      "crc": 4099204022,
+      "mtime": 1796389846138658800
     },
     "Valve/kitchen-cold-stop.md": {
-      "len": 136,
-      "crc": 4228720861,
-      "mtime": 1796358765877061700
+      "len": 184,
+      "crc": 1718605204,
+      "mtime": 1796389846139158900
     },
     "Valve/kitchen-hot-stop.md": {
-      "len": 133,
-      "crc": 3897214900,
-      "mtime": 1796358765878067900
+      "len": 166,
+      "crc": 2133292378,
+      "mtime": 1796389846139659600
     },
     "Valve/laundry-cold-stop.md": {
-      "len": 136,
-      "crc": 1553277181,
-      "mtime": 1796358765879107600
+      "len": 173,
+      "crc": 2246927061,
+      "mtime": 1796389846140158900
     },
     "Valve/laundry-hot-stop.md": {
-      "len": 133,
-      "crc": 3391968590,
-      "mtime": 1796358765880136600
+      "len": 169,
+      "crc": 1338923315,
+      "mtime": 1796389846141158600
     },
     "Valve/main-bath-hot-stop.md": {
-      "len": 137,
-      "crc": 3456122413,
-      "mtime": 1796358765881141300
+      "len": 170,
+      "crc": 2890220182,
+      "mtime": 1796389846141158600
     },
     "Valve/main-bath-toilet-stop.md": {
-      "len": 152,
-      "crc": 758295322,
-      "mtime": 1796358765882143900
+      "len": 193,
+      "crc": 1393664863,
+      "mtime": 1796389846142161500
     },
     "Valve/old-garden-valve.md": {
-      "len": 93,
-      "crc": 712591661,
-      "mtime": 1796358765882643800
+      "len": 149,
+      "crc": 422776461,
+      "mtime": 1796389846142665300
     },
     "Valve/range-gas-cock.md": {
-      "len": 127,
-      "crc": 1663812606,
-      "mtime": 1796358765883641200
+      "len": 167,
+      "crc": 797592772,
+      "mtime": 1796389846142665300
     },
     "Valve/upstairs-cold-branch.md": {
-      "len": 144,
-      "crc": 2620322915,
-      "mtime": 1796358765884141200
+      "len": 220,
+      "crc": 3160161340,
+      "mtime": 1796389846143774400
     },
     "Valve/water-main.md": {
-      "len": 94,
-      "crc": 2264617461,
-      "mtime": 1796358765885141700
+      "len": 176,
+      "crc": 417842976,
+      "mtime": 1796389846143774400
     }
   },
   "node_ids": {

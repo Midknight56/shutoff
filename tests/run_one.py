@@ -7,7 +7,8 @@ from shutoff import store  # noqa: E402
 
 SAMPLE = {'fixture': 'main-bath-shower', 'control': 'water-main', 'thing': 'water-heater', 'name': 'new-thing',
           'floor': 'ground', 'kind': 'Valve', 'supply': 'water', 'main': False, 'room': 'kitchen',
-          'from': 'water-main', 'critical': False}
+          'from': 'water-main', 'critical': False, 'spot': 'under the sink', 'file': 'data:image/jpeg;base64,AAAA',
+          'cold': 'kitchen-cold-stop', 'hot': 'kitchen-hot-stop', 'power': 'fridge-circuit', 'gas': ''}
 path, name = sys.argv[1], sys.argv[2]
 q, s = store.load_query(name)
 WRITES = ('CREATE', 'MERGE', 'SET ', 'DELETE')

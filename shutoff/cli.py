@@ -1,7 +1,9 @@
 """python -m shutoff <command>. Run `python -m shutoff help` for the list."""
 import argparse
+import base64
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -38,23 +40,48 @@ def cmd_check(a):
     return 0
 
 
+FEED_WORDS = {'cold': 'cold water', 'hot': 'hot water', 'power': 'power', 'gas': 'gas'}
+
+
+def _feeds(names):
+    return ' and '.join(FEED_WORDS[f] for f in names)
+
+
+def _off_line(off):
+    """One fixture that loses supply: its name, what it loses, and what it keeps (only when that matters)."""
+    keep = [k for k in off['keeps'] if k in ('cold', 'hot')] if set(off['lost']) & {'cold', 'hot'} else []
+    return off['name'] + (f" ({off['lost'][0]} only, {keep[0]} stays)" if len(off['lost']) == 1 and keep else '')
+
+
 def cmd_stop(a):
     with _open(a.store) as c:
-        found = checks.stop(c, a.fixture, a.supply)
-    if not found:
-        print(f'nothing in the record stops {a.supply} at {a.fixture}')
+        r = checks.stop(c, a.fixture, a.supply)
+    if not r['options']:
+        print(f"nothing in the record stops {a.supply} at {a.fixture}")
         return 1
     verb = 'switch off' if a.supply == 'power' else 'close'
-    near, main = found[0], next((f for f in found if f['main']), found[-1])
-    print(f"{verb} {near['control']} in the {_t(near['room'])}")
+    if len(r['feeds']) > 1:
+        which = {'water': 'not sure if hot or cold', 'cold': 'the cold side', 'hot': 'the hot side'}[a.supply]
+        print(f"leak at {a.fixture}, {which}. It has {len(r['feeds'])} feeds: "
+              + ', '.join(f"{FEED_WORDS[f]} from {ctl}" for f, ctl in r['feeds'].items()))
+    near = r['options'][0]
+    print(f"{verb} {near['control']} in the {_t(near['room'])}: it cuts {_feeds(near['cuts'])}")
+    for f, ctl in near['remains'].items():
+        print(f"still on: {FEED_WORDS[f]} from {ctl}")
+    if near['spot']:
+        print(f"where: {near['spot']}")
     print(f"picture: {near['picture'] or 'none in the record'}")
-    print(f"goes off with it ({len(near['goes_off'])}): {', '.join(near['goes_off'])}")
-    if main is not near:
+    print(f"goes off with it ({len(near['goes_off'])}): {', '.join(_off_line(x) for x in near['goes_off'])}")
+    if r['nearest_each']:
+        print('or close both nearest valves: ' + ' and '.join(r['nearest_each']))
+    main = next((o for o in r['options'] if o['main']), None)
+    if main and main is not near:
         print(f"the main, {main['control']}, would turn off {len(main['goes_off'])} things")
     if a.supply == 'gas':
-        print('gas: close the valve, leave the house, and call a licensed gas fitter. Do not relight anything.')
+        print('gas: close the valve only if you can do so safely, leave the house, and call your gas company or a '
+              'licensed gas fitter from outside. Do not relight anything.')
     if a.supply == 'power':
-        print('call a licensed electrician for any wiring work.')
+        print('switch off only. Call a licensed electrician for any wiring work.')
     return 0
 
 
@@ -62,7 +89,7 @@ def cmd_off(a):
     with _open(a.store) as c:
         off = checks.goes_off(c, a.control)
     crit = [x['name'] for x in off if x['critical']]
-    print(f'{len(off)} things go off: ' + ', '.join(x['name'] for x in off))
+    print(f"{len(off)} {'thing loses' if len(off) == 1 else 'things lose'} supply: " + ', '.join(_off_line(x) for x in off))
     if crit:
         print('critical: ' + ', '.join(crit))
     return 0
@@ -72,7 +99,8 @@ def cmd_depends(a):
     with _open(a.store) as c:
         r = store.ask(c, 'depends-on', fixture=a.fixture)
     for x in r:
-        print(f"{x['steps']} {'step' if x['steps'] == 1 else 'steps'}: {x['control']} ({x['kind'].lower()}{', main' if x['main'] else ''})")
+        print(f"{x['steps']} {'step' if x['steps'] == 1 else 'steps'}: {x['control']} ({x['kind'].lower()}"
+              f"{', main' if x['main'] else ''}){' via ' + ' > '.join(x['route'][1:-1]) if len(x['route']) > 2 else ', direct'}")
     return 0
 
 
@@ -89,7 +117,7 @@ def cmd_away(a):
 def cmd_whatif(a):
     with _open(a.store) as c:
         lost = checks.whatif_close(c, a.control)
-    sup = {'WATER_FROM': 'water', 'HOT_FROM': 'hot water', 'POWER_FROM': 'power', 'GAS_FROM': 'gas'}
+    sup = {'WATER_FROM': 'cold water', 'HOT_FROM': 'hot water', 'POWER_FROM': 'power', 'GAS_FROM': 'gas'}
     print(f"if {a.control} were closed, {len(lost)} {'supply is' if len(lost) == 1 else 'supplies are'} cut:")
     for name, s in lost:
         print(f'  {name} loses {sup.get(s, s)}')
@@ -97,11 +125,34 @@ def cmd_whatif(a):
     return 0
 
 
+PHOTO = re.compile(r"CREATE \(:Picture \{name: '([a-z0-9-]+)', file: 'data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)'")
+
+
+def _photos_to_files(script, to):
+    """Write each photo the page put in the export (a data URL) as an image file beside the store, and point the
+    picture at that file. Returns the new script and the number of photos."""
+    folder = to.rstrip('/\\') + '-pictures'
+    rel = os.path.basename(folder)
+    n = 0
+
+    def save(m):
+        nonlocal n
+        name, kind, data = m.groups()
+        ext = 'jpg' if kind == 'jpeg' else kind
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, f'{name}.{ext}'), 'wb') as f:
+            f.write(base64.b64decode(data))
+        n += 1
+        return f"CREATE (:Picture {{name: '{name}', file: '{rel}/{name}.{ext}'"
+    return PHOTO.sub(save, script), n
+
+
 def cmd_import(a):
     script = open(a.file, encoding='utf-8').read()
     if os.path.exists(a.to):
         print(f'{a.to} exists; pick a new folder')
         return 2
+    script, photos = _photos_to_files(script, a.to)
     with store.connect(a.to) as c:
         store.load_script(c, script)
         nodes, links = checks.counts(c)
@@ -109,7 +160,8 @@ def cmd_import(a):
     if not os.path.exists(rl):
         with store.connect(rl) as c:
             store.load_script(c, script)
-    print(f'imported {sum(nodes.values())} things and {sum(links.values())} links into {a.to} and {rl}')
+    print(f"imported {sum(nodes.values())} things and {sum(links.values())} links into {a.to} and {rl}"
+          + (f", {photos} photo{'s' if photos != 1 else ''} into {a.to.rstrip(chr(47) + chr(92))}-pictures" if photos else ''))
     return 0
 
 
@@ -128,7 +180,8 @@ def main(argv=None):
     s.set_defaults(fn=cmd_check)
     s = sub.add_parser('stop', help='what stops this fixture, and what goes off with it')
     s.add_argument('fixture')
-    s.add_argument('--supply', default='water', choices=['water', 'hot', 'power', 'gas'])
+    s.add_argument('--supply', default='water', choices=['water', 'cold', 'hot', 'power', 'gas'],
+                   help='water = a leak, not sure if hot or cold (the default); cold or hot when you know')
     s.set_defaults(fn=cmd_stop)
     s = sub.add_parser('off', help='what goes off when this valve or breaker is off')
     s.add_argument('control')
