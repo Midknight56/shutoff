@@ -334,6 +334,7 @@ def test_cli_prints_the_pair_and_the_unresolved_feed(tmp_path):
                                     capture_output=True, text=True, timeout=60)
     p = run('stop', 'tap')
     assert 'cannot confirm a full shutoff: no hot water feed in the record' in p.stdout, p.stdout + p.stderr
+    assert 'close sink-cold in the kitchen: it cuts cold water only, where: by the wall, picture: none in the record, 2 things go off' in p.stdout, p.stdout
     c = store.connect(str(tmp_path / 'own'))
     ask = lambda q, **p: store.rows(c, store.load_query(q)[1], p)
     assert ask('add-control', name='heater-out', kind='Valve', supply='hot', main=False, room='kitchen',
@@ -412,3 +413,76 @@ def test_cards_agree_with_the_record():
 def test_away_makes_no_licensing_claim():
     out = subprocess.run([PY, '-m', 'shutoff', 'away'], cwd=ROOT, capture_output=True, text=True, timeout=60).stdout
     assert out.strip().splitlines()[-1] == 'gas: leave it as it is.'
+
+
+def _chain(c, n):
+    """A straight chain of n cold valves under one main, and a tap at the bottom: n + 1 links from the tap up."""
+    store.rows(c, "CREATE (:Room {name: 'cellar', floor: 'basement'})", {})
+    store.rows(c, "CREATE (:Valve {name: 'v0', supply: 'water', main: true})", {})
+    for i in range(1, n + 1):
+        store.rows(c, f"MATCH (u:Valve {{name: 'v{i - 1}'}}) CREATE (:Valve {{name: 'v{i}', supply: 'water', main: false}})-[:WATER_FROM]->(u)", {})
+    store.rows(c, f"MATCH (u:Valve {{name: 'v{n}'}}) CREATE (:Fixture {{name: 'deep-tap', kind: 'tap', critical: false, needs: ['cold']}})-[:WATER_FROM]->(u)", {})
+    store.rows(c, "MATCH (n) WHERE n:Valve OR n:Fixture MATCH (r:Room {name: 'cellar'}) CREATE (n)-[:IN]->(r)", {})
+
+
+def test_chain_queries_count_links_up_and_down():
+    c, ask = _own_house()
+    assert ask('chain-up', names=['sink-cold'])[0]['up'] == 1
+    assert ask('chain-up', names=['heater-out'])[0]['up'] == 2, 'heater-out > heater > well-main'
+    assert ask('chain-down', name='street-main')[0]['down'] == 2, 'street-main < sink-cold < tap'
+    assert ask('chain-down', name='nothing-here')[0]['down'] == 0
+    assert ask('chain-limit')[0]['deep'] == 0
+    c.close()
+    c = store.connect(':memory:')
+    _chain(c, 11)
+    assert store.ask(c, 'chain-limit')[0]['deep'] > 0, 'tap > v11 > ... > v0 is 12 links'
+    c.close()
+
+
+def test_a_save_that_makes_a_chain_of_12_links_is_refused():
+    c = store.connect(':memory:')
+    _chain(c, 10)
+    ok, why = checks.chain_ok(c, 'v11', ['v10'])
+    assert ok, why
+    ok, why = checks.chain_ok(c, 'new-tap', ['v10'])
+    assert ok
+    _chain_more = "MATCH (u:Valve {name: 'v10'}) CREATE (:Valve {name: 'v11', supply: 'water', main: false})-[:WATER_FROM]->(u)"
+    store.rows(c, _chain_more, {})
+    ok, why = checks.chain_ok(c, 'v12', ['v11'])
+    assert not ok and '12' in why
+    c.close()
+
+
+def test_depends_flags_a_route_at_the_link_limit(tmp_path):
+    c = store.connect(str(tmp_path / 'deep'))
+    _chain(c, 11)
+    c.close()
+    out = subprocess.run([PY, '-m', 'shutoff', '--store', str(tmp_path / 'deep'), 'depends', 'deep-tap'], cwd=ROOT,
+                         capture_output=True, text=True, timeout=60).stdout
+    assert 'incomplete: a route reaches the 12 link limit, so the record may go further' in out, out
+
+
+def test_heater_flag_stays_while_it_feeds_hot_valves():
+    c, ask = _own_house()
+    r = ask('save-fixture', name='heater', kind='appliance', critical=False, heater=False, room='kitchen',
+            cold='well-main', hot='', power='', gas='')
+    assert r[0]['why'] == 'heater'
+    assert {r['name']: r['heater'] for r in ask('fixtures')}['heater'] is True
+    c.close()
+
+
+def test_an_unknown_feed_is_expected_but_not_linked():
+    c, ask = _own_house()
+    assert ask('save-fixture', name='tub', kind='tub', critical=False, heater=False, room='kitchen', cold='sink-cold',
+               hot='?', power='', gas='')[0]['why'] == 'ok'
+    assert {r['name']: list(r['needs']) for r in ask('fixtures')}['tub'] == ['cold', 'hot']
+    assert ('tub', 'HOT_FROM') in checks.missing_feeds(c)
+    r = checks.stop(c, 'tub', 'water')
+    assert r['unresolved'] == ['hot'] and r['lead'] is None
+    c.close()
+
+
+def test_breaker_panel_comes_from_in_panel():
+    with store.connect(HOUSE_RL, read_only=True) as c:
+        panels = {r['name']: r['panel'] for r in store.ask(c, 'controls') if r['kind'] == 'Breaker'}
+    assert panels['fridge-circuit'] == 'main-panel' and None not in panels.values()

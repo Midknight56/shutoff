@@ -18,6 +18,10 @@ if (params.get('palette')) document.documentElement.dataset.palette = params.get
 
 // ---- the engine in a worker, with a 2 second watchdog ----------------------------------------------------------
 
+// Your house lives in one of two browser stores. A restore writes the other one, and only then becomes live.
+const SLOTS = ['house', 'house-b'];
+function liveSlot() { try { return SLOTS.includes(localStorage.getItem('shutoff-slot')) ? localStorage.getItem('shutoff-slot') : 'house'; } catch (e) { return 'house'; } }
+
 class Engine {
   constructor() { this.n = 0; this.wait = new Map(); this.restarts = 0; }
   start(mode) {
@@ -32,7 +36,7 @@ class Engine {
       const f = this.wait.get(e.data.id);
       if (f) { this.wait.delete(e.data.id); f(e.data); }
     };
-    const r = await this.post({ op: 'open', mode, seed: SEED, queries: QUERIES }, 30000);
+    const r = await this.post({ op: 'open', mode, slot: liveSlot(), seed: SEED, queries: QUERIES }, 30000);
     if (!r.ok) throw new Error(r.error);
   }
   async send(msg, ms = LIMIT_MS) {
@@ -265,7 +269,7 @@ function light(paths, offNames, controls = [], flagged = []) {
 function panelOf(name) {
   const c = state.byName[name];
   if (!c || c.kind !== 'Breaker') return null;
-  return Object.keys(PANELS).find((p) => ROOMS[c.room] && PANELS[p].x >= ROOMS[c.room].x && PANELS[p].x < ROOMS[c.room].x + ROOMS[c.room].w);
+  return c.panel || null;
 }
 
 // ---- answers --------------------------------------------------------------------------------------------------
@@ -303,7 +307,6 @@ function offLabel(x) {
 const supplyWord = (s) => (s === 'water' ? 'water' : s === 'power' ? 'power' : 'gas');
 
 async function pickFixture(name, feed = 'water') {
-  if (db.mode === 'mine') localStorage.setItem('shutoff-practised', '1');
   const have = state.feeds[name] || {};
   let supply = state.supply;
   let note = '';
@@ -327,7 +330,9 @@ async function pickFixture(name, feed = 'water') {
   if (!rows) return;
   if (!rows.length || !mine.length) {
     state.selected = null;
-    renderPanel(`<h2>${words(name)}</h2><p class="warn">Nothing in the record stops this. See Gaps.</p>`);
+    const lost = (need.length ? need : FAMILY[supply]).filter((f) => !have[f]);
+    renderPanel(`<h2>${words(name)}</h2><p class="unresolved">Cannot confirm a full shutoff. ${lost.length
+      ? lost.map((f) => `No ${FEED_WORDS[f]} feed in the record.`).join(' ') : `Nothing in the record stops its ${supplyWord(supply)}.`} See Gaps.</p>${safety(supply)}`);
     light([], [], [], [name]);
     return;
   }
@@ -415,6 +420,7 @@ function chipText(s, o) {
 function renderAnswer() {
   const s = state.selected;
   if (!s) { renderPanel(START); return; }
+  if (db.mode === 'mine') localStorage.setItem('shutoff-practised', '1');
   const o = optionOf(s, s.pick);
   const verb = s.supply === 'power' ? 'Switch off' : 'Close';
   const ctl = o.controls || [o.control];
@@ -467,7 +473,8 @@ async function renderFeeds(name) {
   const hops = (r) => r.route.map((n, i) => (i === 0 ? `<span>${words(n)}</span>` :
     `<i class="hop sup-${FEED[r.links[i - 1]] === 'cold' ? 'water' : FEED[r.links[i - 1]]}">${FEED_WORDS[FEED[r.links[i - 1]]]}</i><span>${words(n)}</span>`)).join('');
   renderPanel(`<p class="for">What feeds</p><h2 class="do"><span>${words(name)}</span></h2>
-    <p>Every valve and breaker it depends on, nearest first, with the route Relate returned. The longest is ${far.steps} steps, to ${words(far.control)}.</p>
+    <p>Every valve and breaker it depends on, nearest first, with the route Relate returned, up to 12 links. The longest is ${far.steps} steps, to ${words(far.control)}.</p>
+    ${far.steps >= 12 ? '<p class="unresolved">Incomplete: a route reaches the 12 link limit, so the record may go further.</p>' : ''}
     <ol class="routes">${rows.map((r) => `<li data-control="${r.control}" data-steps="${r.steps}"><b>${words(r.control)}</b>
       <small>${r.kind.toLowerCase()}${r.main ? ', main' : ''}, ${r.steps} ${r.steps === 1 ? 'step' : 'steps'}</small>
       <div class="hops">${hops(r)}</div></li>`).join('')}</ol>
@@ -639,7 +646,8 @@ async function drawMine(token) {
   const ef = state.editFx ? state.byName[state.editFx] : null;
   const ff = ef ? state.feeds[ef.name] || {} : {};
   const of = (pred) => ctls.filter(pred).map((c) => c.name);
-  const feedSel = (label, key, list) => `<label>${label} <select name="${key}"><option value="">none</option>${opt(list, ff[key] || '')}</select></label>`;
+  const unsure = (key) => ef && !ff[key] && (ef.needs || []).includes(key);
+  const feedSel = (label, key, list) => `<label>${label} <select name="${key}"><option value="">none</option><option value="?"${unsure(key) ? ' selected' : ''}>not sure yet</option>${opt(list, ff[key] || '')}</select></label>`;
   // first setup: a room, the main valve with its spot and photo, one fixture, then one practice lookup
   const mainV = ctls.find((c) => c.kind === 'Valve' && c.main && c.supply === 'water');
   const steps = [
@@ -733,6 +741,9 @@ async function drawMine(token) {
     const d = Object.fromEntries(fd);
     const name = slug(d.name);
     const spot = d.spot && d.spot.trim() ? d.spot.trim() : null;
+    const deep = await chainTooLong(name, [d.from]);
+    if (deep === null) return;
+    if (deep) { setStatus(`Not saved: ${deep}.`); return; }
     const r = ec
       ? await safe(() => db.ask('edit-control', { name, main: !!d.main, room: d.room, from: d.from || '', spot }))
       : await safe(() => db.ask('add-control', { name, kind: d.kind, supply: d.kind === 'Breaker' ? 'power' : d.supply,
@@ -750,6 +761,9 @@ async function drawMine(token) {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target));
     const name = slug(d.name);
+    const deep = await chainTooLong(name, [d.cold, d.hot, d.power, d.gas]);
+    if (deep === null) return;
+    if (deep) { setStatus(`Not saved: ${deep}.`); return; }
     const r = await safe(() => db.ask('save-fixture', { name, kind: d.kind, critical: !!d.critical, heater: !!d.heater,
       room: d.room, cold: d.cold || '', hot: d.hot || '', power: d.power || '', gas: d.gas || '' }));
     if (!r) return;
@@ -760,9 +774,7 @@ async function drawMine(token) {
     e.preventDefault();
     const file = new FormData(e.target).get('file');
     const text = await file.text();
-    const backup = await safe(seedText);
-    if (backup === null) return;
-    const r = await db.send({ op: 'script', text, backup }, 10000);
+    const r = await restoreText(text);
     if (!r.ok) { setStatus(`That file did not open. Your house is unchanged. (${r.error})`); return; }
     setStatus(`Opened ${file.name}.`);
     await refresh(); showTab('mine'); renderMine();
@@ -784,6 +796,7 @@ async function drawMine(token) {
 }
 
 function lit(v) {
+  if (Array.isArray(v)) return `[${v.map(lit).join(', ')}]`;
   if (typeof v === 'boolean') return String(v);
   if (typeof v === 'number') return String(v);
   if (v === null || v === undefined) return 'null';
@@ -802,6 +815,28 @@ async function seedText() {
   return out.join('\n') + '\n';
 }
 
+// Lookups stop at 12 links, so a save that would make a chain of 12 or more is refused. Returns the reason, '' when
+// the save is fine, or null when the check itself failed (the page already said why).
+async function chainTooLong(name, ups) {
+  const names = ups.filter((u) => u && u !== '?');
+  if (!names.length) return '';
+  const up = await safe(() => db.ask('chain-up', { names }));
+  const down = up && await safe(() => db.ask('chain-down', { name }));
+  if (!up || !down) return null;
+  const total = up[0].up + 1 + down[0].down;
+  return total >= 12 ? `that would make a chain of ${total} links; lookups stop at 12` : '';
+}
+
+// Open a saved house: write it into the other store and check it there. Only a full success switches the live store.
+async function restoreText(text, ms = 10000) {
+  const target = SLOTS.find((x) => x !== liveSlot());
+  const r = await db.send({ op: 'restore', text, target }, ms);
+  if (!r.ok) return r;
+  try { localStorage.setItem('shutoff-slot', target); } catch (e) { return { ok: false, error: e.message }; }
+  await db.start('mine');
+  return { ok: true };
+}
+
 // Why a save was refused, in words. The query checks the feed in the same statement and changes nothing.
 function refused(why) {
   return {
@@ -809,6 +844,7 @@ function refused(why) {
     supply: 'Not saved: that feed is the wrong supply. Hot water comes from a hot valve or a water heater; cold water and gas from a valve of the same supply; power from a breaker.',
     missing: 'Not saved: that feed is not in the record.',
     taken: 'Not saved: that name is taken.',
+    heater: 'Not saved: hot valves are fed by this water heater. Move them first.',
   }[why] || 'Not saved.';
 }
 
@@ -855,26 +891,45 @@ $('#leak').addEventListener('click', async () => {
   setSupply('water', false);
   showTab('answer');
   state.selected = null;
-  const main = state.controls.find((c) => c.kind === 'Valve' && c.main && c.supply === 'water');
-  const off = main ? await goesOff(main.name) : [];
-  // water fixtures with no recorded way back to the main: the main may not stop them, so say so
-  const loose = await safe(() => db.ask('gap-no-path'));
-  const notFed = loose ? [...new Set(loose.map((r) => r.name))] : null;
+  const mains = state.controls.filter((c) => c.kind === 'Valve' && c.main && c.supply === 'water');
+  const main = mains[0];
+  // what each water main cuts: fixture -> the water feeds it loses
+  const cut = {}, offs = {};
+  for (const m of mains) {
+    const off = await goesOff(m.name);
+    offs[m.name] = off;
+    cut[m.name] = off && Object.fromEntries(off.map((x) => [x.name, x.lost]));
+  }
+  // every water feed a fixture should have (its needs, and its links) that closing THIS main does not cut
+  const loose = [];
+  if (main && cut[main.name]) {
+    for (const f of state.fixtures) {
+      const want = [...new Set([...(f.needs || []), ...Object.keys(state.feeds[f.name] || {})])].filter((x) => x === 'cold' || x === 'hot').sort();
+      for (const w of want) {
+        if ((cut[main.name][f.name] || []).includes(w)) continue;
+        const other = mains.find((m) => m !== main && cut[m.name] && (cut[m.name][f.name] || []).includes(w));
+        const why = !(state.feeds[f.name] || {})[w] ? `no ${FEED_WORDS[w]} feed in the record`
+          : other ? `${FEED_WORDS[w]} comes from ${words(other.name)}` : `${FEED_WORDS[w]} does not reach any main in the record`;
+        loose.push(`<li data-loose="${f.name}">${words(f.name)}: ${why}</li>`);
+      }
+    }
+  }
   if (main) light([], [], [main.name]);
-  renderPanel(`<h2 class="urgent">Tap the thing that leaks.</h2>
+  renderPanel(`<p class="house-of">${db.mode === 'mine' ? 'Your house' : 'Demo house (invented)'}</p>
+    <h2 class="urgent">Tap the thing that leaks.</h2>
     <p>You get the valve that stops it, and how much of the house goes off with it.</p>
     ${main ? `<h3>Cannot tell where? Close the main.</h3>
     <p class="do small"><span>${words(main.name)}</span>, ${words(main.room)}</p>
     ${main.spot ? `<p class="spot">${esc(main.spot)}</p>` : ''}
     ${main.picture ? `<img class="card" src="${main.picture}" alt="Picture of ${words(main.name)}">` : ''}
-    ${offText(off, 'Closing it: ')}
-    ${notFed === null ? '<p class="warn">Could not check what the main does not feed.</p>' : notFed.length
-      ? `<p class="warn">Not linked to the main in the record, so it may stay on: ${andList(notFed.map(words))}.</p>` : ''}`
+    ${offText(offs[main.name], 'Closing it: ')}
+    ${cut[main.name] === null ? '<p class="warn">Could not check what the main does not feed.</p>' : loose.length
+      ? `<p class="warn">Closing ${words(main.name)} may not stop these:</p><ul class="loose">${loose.join('')}</ul>` : ''}`
     : '<p class="warn">No water main in the record yet.</p>'}`);
 });
 
 // For tests and for anyone at the console: run one statement through the same watchdog.
-window.shutoff = { raw: (q, p) => db.raw(q, p), ask: (n, p) => db.ask(n, p), restarts: () => db.restarts, seedText };
+window.shutoff = { raw: (q, p) => db.raw(q, p), ask: (n, p) => db.ask(n, p), restarts: () => db.restarts, seedText, restore: restoreText };
 
 (async () => {
   try {

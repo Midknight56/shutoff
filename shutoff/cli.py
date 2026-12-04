@@ -70,7 +70,14 @@ def cmd_stop(a):
     if r['unresolved']:
         print('cannot confirm a full shutoff: ' + ', '.join(f"no {FEED_WORDS[f]} feed in the record" for f in r['unresolved']))
         for p in r['parts']:
-            print(f"{verb} {p['control']} in the {_t(p['room'])}: it cuts {_feeds([f for f in p['cuts'] if f in r['want']])} only")
+            print(f"{verb} {p['control']} in the {_t(p['room'])}: it cuts {_feeds([f for f in p['cuts'] if f in r['want']])} only"
+                  + (f", where: {p['spot']}" if p['spot'] else '') + f", picture: {p['picture'] or 'none in the record'}"
+                  + f", {len(p['goes_off'])} {'thing goes' if len(p['goes_off']) == 1 else 'things go'} off")
+        if a.supply == 'gas':
+            print('gas: close the valve only if you can do so safely, leave the house, and call your gas company or a '
+                  'licensed gas fitter from outside. Do not relight anything.')
+        if a.supply == 'power':
+            print('switch off only. Call a licensed electrician for any wiring work.')
         return 1
     lead = r['lead']
     if not lead:
@@ -118,6 +125,8 @@ def cmd_depends(a):
     for x in r:
         print(f"{x['steps']} {'step' if x['steps'] == 1 else 'steps'}: {x['control']} ({x['kind'].lower()}"
               f"{', main' if x['main'] else ''}){' via ' + ' > '.join(x['route'][1:-1]) if len(x['route']) > 2 else ', direct'}")
+    if any(x['steps'] >= checks.LINK_LIMIT for x in r):
+        print(f'incomplete: a route reaches the {checks.LINK_LIMIT} link limit, so the record may go further')
     return 0
 
 

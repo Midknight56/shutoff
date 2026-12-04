@@ -31,6 +31,23 @@ def counts(conn):
     return nodes, links
 
 
+LINK_LIMIT = 12
+
+
+def chain_ok(conn, name, ups):
+    """Would feeding `name` from `ups` make a supply chain of LINK_LIMIT links or more? Lookups stop at that many
+    links, so such a save is refused. Returns (ok, why)."""
+    ups = [u for u in ups if u and u != '?']
+    if not ups:
+        return True, ''
+    up = store.ask(conn, 'chain-up', names=ups)[0]['up']
+    down = store.rows(conn, store.load_query('chain-down')[1], {'name': name})[0]['down']
+    total = up + 1 + down
+    if total >= LINK_LIMIT:
+        return False, f'that would make a chain of {total} links; lookups stop at {LINK_LIMIT}'
+    return True, ''
+
+
 def missing_feeds(conn):
     """Every (fixture, feed) the record says the fixture should have but that has no link, and (fixture, None) for a
     fixture with no feed at all."""

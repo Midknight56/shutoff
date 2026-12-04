@@ -1,19 +1,21 @@
 // Add or change a fixture: its room, whether it heats water, and each feed it should have. A loop, a missing feed or a feed of the wrong supply changes nothing.
-// params: name, kind, critical, heater, room, cold, hot, power, gas
+// params: name, kind, critical, heater, room, cold, hot, power, gas. A feed of '?' is expected but not known yet: it goes in needs, with no link.
 MATCH (room:Room {name: $room})
 OPTIONAL MATCH (me:Fixture {name: $name})<-[:WATER_FROM|HOT_FROM|POWER_FROM|GAS_FROM*0..12]-(y)
 WITH room, collect(DISTINCT y) AS seen
+OPTIONAL MATCH (hv:Valve)-[:HOT_FROM]->(:Fixture {name: $name})
+WITH room, seen, count(hv) AS feedsHot
 OPTIONAL MATCH (c:Valve {name: coalesce($cold, ''), supply: 'water'})
 OPTIONAL MATCH (h:Valve {name: coalesce($hot, ''), supply: 'hot'})
 OPTIONAL MATCH (p:Breaker {name: coalesce($power, '')})
 OPTIONAL MATCH (g:Valve {name: coalesce($gas, ''), supply: 'gas'})
-WITH room, c, h, p, g, [x IN [
-    CASE WHEN coalesce($cold, '') = '' THEN null WHEN c IS NULL THEN 'cold:supply' WHEN c IN seen THEN 'cold:loop' END,
-    CASE WHEN coalesce($hot, '') = '' THEN null WHEN h IS NULL THEN 'hot:supply' WHEN h IN seen THEN 'hot:loop' END,
-    CASE WHEN coalesce($power, '') = '' THEN null WHEN p IS NULL THEN 'power:supply' WHEN p IN seen THEN 'power:loop' END,
-    CASE WHEN coalesce($gas, '') = '' THEN null WHEN g IS NULL THEN 'gas:supply' WHEN g IN seen THEN 'gas:loop' END
+WITH room, feedsHot, c, h, p, g, [x IN [
+    CASE WHEN coalesce($cold, '') IN ['', '?'] THEN null WHEN c IS NULL THEN 'cold:supply' WHEN c IN seen THEN 'cold:loop' END,
+    CASE WHEN coalesce($hot, '') IN ['', '?'] THEN null WHEN h IS NULL THEN 'hot:supply' WHEN h IN seen THEN 'hot:loop' END,
+    CASE WHEN coalesce($power, '') IN ['', '?'] THEN null WHEN p IS NULL THEN 'power:supply' WHEN p IN seen THEN 'power:loop' END,
+    CASE WHEN coalesce($gas, '') IN ['', '?'] THEN null WHEN g IS NULL THEN 'gas:supply' WHEN g IN seen THEN 'gas:loop' END
   ] WHERE x IS NOT NULL] AS bad
-WITH room, c, h, p, g, bad, CASE WHEN size(bad) = 0 THEN 'ok' WHEN any(x IN bad WHERE x ENDS WITH 'loop') THEN 'loop' ELSE 'supply' END AS why
+WITH room, c, h, p, g, bad, CASE WHEN NOT $heater AND feedsHot > 0 THEN 'heater' WHEN size(bad) = 0 THEN 'ok' WHEN any(x IN bad WHERE x ENDS WITH 'loop') THEN 'loop' ELSE 'supply' END AS why
 FOREACH (_ IN CASE WHEN why = 'ok' THEN [1] ELSE [] END |
   MERGE (f:Fixture {name: $name})
   SET f.kind = $kind, f.critical = $critical, f.heater = $heater,

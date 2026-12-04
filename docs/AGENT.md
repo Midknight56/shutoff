@@ -81,7 +81,7 @@ RETURN f.name AS name, supply
 ORDER BY name, supply
 ```
 
-This finds cold and hot water feeds with no way back to the water main. Also run 25 (power), 26 (gas), 27 (no feed at all), 08, 09 and 10 for the other gaps.
+This finds only cold and hot water feeds with no way back to a water main. The other gaps have their own files: 25 (power), 26 (gas), 27 (no feed at all, or a feed the fixture should have but does not), 08 (feeds nothing), 09 (no picture) and 10 (critical beside ordinary).
 
 Rules the agent should keep: one variable length pattern per statement, an upper bound of 12 links at most, and a
 walk that collects its set before it filters. A query outside these rules can use a lot of memory.

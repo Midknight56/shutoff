@@ -382,6 +382,8 @@ test('a saved file with an error leaves the old house and its photos', async ({ 
   expect(JSON.parse(await page.locator('body').getAttribute('data-counts'))).toEqual(counts);
   await page.click('#mylist [data-ctl="street-main"]');
   await expect(page.locator('img.card')).toHaveAttribute('src', /^data:image\/jpeg;base64,/);
+  await page.click('#mylist [data-fx="tap"]');
+  await expect(page.locator('.do span')).toHaveText(['street main', 'heater out']);
   fs.rmSync(dir, { recursive: true, force: true });
   await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
 });
@@ -391,8 +393,106 @@ test('the emergency screen says what the main does not feed, from the record', a
   await page.click('#leak');
   await expect(page.locator('.do span')).toHaveText('water main');
   await expect(page.locator('#panel')).not.toContainText('All the water');
-  await expect(page.locator('#panel .warn')).toHaveText('Not linked to the main in the record, so it may stay on: garden tap.');
+  await expect(page.locator('#panel .house-of')).toHaveText('Demo house (invented)');
+  await expect(page.locator('#panel [data-loose]')).toHaveText(['garden tap: cold water does not reach any main in the record']);
   await expect(page.locator('#panel .spot')).toContainText('blue wheel handle');
+});
+
+test('export and restore keep the expected feeds: a removed hot feed then shows in Gaps', async ({ page }) => {
+  test.setTimeout(120000);
+  const { ready, status } = await ownHouse(page);
+  const text = await page.evaluate(() => window.shutoff.seedText());
+  expect(text).toContain("needs: ['cold', 'hot']");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shutoff-'));
+  const file = path.join(dir, 'house.cypher');
+  fs.writeFileSync(file, text);
+  await page.setInputFiles('#f-import input[name=file]', file);
+  await page.click('#f-import button');
+  await status('Opened house.cypher.');
+  await ready();
+  await page.click('#mylist [data-fx="tap"]');
+  await expect(page.locator('.do span')).toHaveText(['street main', 'heater out']);
+  await page.click('[data-tab="mine"]');
+  await ready();
+  await page.click('[data-del-ctl="heater-out"]');
+  await page.click('[data-del-ctl="heater-out"]');
+  await status('Removed heater out.');
+  await page.click('[data-tab="gaps"]');
+  await expect(page.locator('#panel .missing')).toContainText('No hot water feed in the record');
+  fs.rmSync(dir, { recursive: true, force: true });
+  await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+});
+
+test('a restore stopped half way leaves the old house, its photos, links and leak answer', async ({ page }) => {
+  test.setTimeout(120000);
+  await ownHouse(page);
+  const counts = JSON.parse(await page.locator('body').getAttribute('data-counts'));
+  const links = () => page.evaluate(() => window.shutoff.ask('supply-links').then((r) => r.map((x) => `${x.from} ${x.type} ${x.to}`).sort()));
+  const before = await links();
+  // a big valid file, stopped after 1 ms: the worker is ended in the middle of the write
+  const text = await page.evaluate(() => window.shutoff.seedText());
+  const big = text + Array.from({ length: 3000 }, (_, i) => `CREATE (:Room {name: 'r${i}', floor: 'ground'});`).join('\n');
+  const r = await page.evaluate((t) => window.shutoff.restore(t, 1), big);
+  expect(r.ok).toBe(false);
+  await page.reload();
+  await page.waitForSelector('body[data-ready="1"]');
+  expect(JSON.parse(await page.locator('body').getAttribute('data-counts'))).toEqual(counts);
+  expect(await links()).toEqual(before);
+  await page.click('#mylist [data-fx="tap"]');
+  await expect(page.locator('.do span')).toHaveText(['street main', 'heater out']);
+  await expect(page.locator('img.card')).toHaveCount(2);
+  await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+});
+
+test('emergency screen in your house: checked against the main it names, feeds from another main are listed', async ({ page }) => {
+  test.setTimeout(120000);
+  await ownHouse(page);
+  await page.click('#leak');
+  await expect(page.locator('#panel .house-of')).toHaveText('Your house');
+  await expect(page.locator('.do span')).toHaveText('street main');
+  await expect(page.locator('#panel [data-loose]')).toHaveText(['heater: cold water comes from well main', 'tap: hot water comes from well main']);
+  await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+});
+
+test('a feed marked "not sure yet" is a gap, and no full shutoff is claimed', async ({ page }) => {
+  test.setTimeout(120000);
+  const { ready, status } = await ownHouse(page);
+  await page.fill('#f-fixture input[name=name]', 'Tub');
+  await page.selectOption('#f-fixture select[name=kind]', 'tub');
+  await page.selectOption('#f-fixture select[name=cold]', 'street-main');
+  await page.selectOption('#f-fixture select[name=hot]', '?');
+  await page.click('#f-fixture button');
+  await status('Saved tub.');
+  await ready();
+  await page.click('#mylist [data-fx="tub"]');
+  await expect(page.locator('.unresolved')).toHaveText('Cannot confirm a full shutoff. No hot water feed in the record.');
+  await page.click('[data-tab="gaps"]');
+  await expect(page.locator('#panel .missing')).toContainText('tub');
+  await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+});
+
+test('a save that would make a chain of 12 links is refused', async ({ page }) => {
+  test.setTimeout(120000);
+  await open(page);
+  await page.click('[data-tab="mine"]');
+  await page.click('#go-mine');
+  await page.evaluate(async () => {
+    const raw = window.shutoff.raw;
+    await raw('MATCH (n) DETACH DELETE n');
+    await raw("CREATE (:Room {name: 'cellar', floor: 'basement'})");
+    await raw("MATCH (r:Room) CREATE (:Valve {name: 'v0', supply: 'water', main: true})-[:IN]->(r)");
+    for (let i = 1; i <= 11; i++) await raw(`MATCH (r:Room), (u:Valve {name: 'v${i - 1}'}) CREATE (r)<-[:IN]-(:Valve {name: 'v${i}', supply: 'water', main: false})-[:WATER_FROM]->(u)`);
+  });
+  await page.reload();
+  await page.waitForSelector('body[data-ready="1"]');
+  await page.click('[data-tab="mine"]');
+  await page.waitForSelector('#panel[data-busy="0"] #f-room');
+  await page.fill('#f-fixture input[name=name]', 'Deep tap');
+  await page.selectOption('#f-fixture select[name=cold]', 'v11');
+  await page.click('#f-fixture button');
+  await expect(page.locator('#status')).toHaveText('Not saved: that would make a chain of 12 links; lookups stop at 12.');
+  expect(await page.evaluate(() => window.shutoff.ask('fixtures').then((r) => r.length))).toBe(0);
+  await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
 });
 
 test('phone: nothing spills off a 360 px screen, buttons are big enough, a tap zooms then answers', async ({ browser }) => {

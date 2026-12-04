@@ -20,7 +20,8 @@ self.onmessage = async (e) => {
       await init();
       queries = e.data.queries;
       if (e.data.mode === 'mine') {
-        db = await RelateDb.open('opfs://house');
+        // your house lives in one of two stores; the page keeps which one is live
+        db = await RelateDb.open(`opfs://${e.data.slot || 'house'}`);
       } else {
         db = new RelateDb();
         const envs = db.executeScript(e.data.seed, null).map((t) => JSON.parse(t));
@@ -34,25 +35,22 @@ self.onmessage = async (e) => {
       out = run(clean(q), e.data.params);
     } else if (op === 'raw') {
       out = run(e.data.q, e.data.params);
-    } else if (op === 'script') {
-      // Open a saved house. The file runs in a scratch store first, and must load with no error and no supply loop.
-      // Only then does it replace the house. If that replace fails, the old house (backup) goes back in.
-      const scratch = new RelateDb();
-      const tried = scratch.executeScript(e.data.text, null).map((t) => JSON.parse(t));
-      const bad = tried.find((x) => x.error);
-      if (bad) throw new Error(bad.error);
-      const loops = JSON.parse(scratch.execute(clean(queries.cycles), null));
-      if (loops.error) throw new Error(loops.error);
-      if (loops.rows[0] && loops.rows[0].looped > 0) throw new Error('the file has a supply line that loops back on itself');
-      const named = JSON.parse(scratch.execute('MATCH (n) WHERE n.name IS NULL RETURN count(n) AS n', null));
-      if (named.rows[0].n > 0) throw new Error('the file has a thing with no name');
-      db.reset();
-      const envs = db.executeScript(e.data.text, null).map((t) => JSON.parse(t));
-      const failed = envs.find((x) => x.error);
-      if (failed) {
-        db.reset();
-        db.executeScript(e.data.backup, null);
-        throw new Error(failed.error);
+    } else if (op === 'restore') {
+      // Open a saved house. It is written into the OTHER store (the live one is not touched), then checked there:
+      // no error, no supply loop, no thing with no name, no chain of 12 links. The page switches to it only when
+      // this answers ok. If the worker is stopped half way, the page still points at the old store.
+      const next = await RelateDb.open(`opfs://${e.data.target}`);
+      try {
+        next.reset();
+        const envs = next.executeScript(e.data.text, null).map((t) => JSON.parse(t));
+        const bad = envs.find((x) => x.error);
+        if (bad) throw new Error(bad.error);
+        const one = (q) => { const r = JSON.parse(next.execute(clean(q), null)); if (r.error) throw new Error(r.error); return r.rows[0] || {}; };
+        if (one(queries.cycles).looped > 0) throw new Error('the file has a supply line that loops back on itself');
+        if (one('MATCH (n) WHERE n.name IS NULL RETURN count(n) AS n').n > 0) throw new Error('the file has a thing with no name');
+        if (one(queries['chain-limit']).deep > 0) throw new Error('the file has a supply chain of 12 links or more');
+      } finally {
+        next.free();
       }
       out = { ok: true };
     } else if (op === 'wipe') {
