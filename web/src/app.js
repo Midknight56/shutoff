@@ -588,5 +588,5 @@ window.shutoff = { raw: (q, p) => db.raw(q, p), ask: (n, p) => db.ask(n, p), res
   } catch (e) {
     setStatus(`The house did not load: ${e.message || e}`);
   }
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js');
 })();

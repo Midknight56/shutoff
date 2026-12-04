@@ -130,3 +130,18 @@ test('phone: nothing spills off a 360 px screen, buttons are big enough, a tap z
   await expect(page.locator('.do span')).toHaveText('laundry cold stop');
   await ctx.close();
 });
+
+test('offline: after one visit the page works with no network', async ({ browser }) => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await open(page);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForSelector('body[data-ready="1"]');
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.waitForSelector('body[data-ready="1"]', { timeout: 20000 });
+  await page.click('[data-name="kitchen-tap"]');
+  await expect(page.locator('.do span')).toHaveText('kitchen cold stop');
+  await ctx.close();
+});
