@@ -58,7 +58,9 @@ try {
     await add('#f-control', [['name', 'Sink cold stop'], ['room', 'kitchen'], ['from', 'water-main'], ['spot', 'under the sink, left']]);
     await add('#f-fixture', [['name', 'Kitchen tap'], ['kind', 'tap'], ['room', 'kitchen'], ['cold', 'sink-cold-stop'], ['hot', 'heater-out']]);
     await d.waitForSelector('#panel[data-busy="0"] #f-room');
+    const fix = await d.addStyleTag({ content: 'header, .top, body > header { position: static !important; }' });
     await d.screenshot({ path: `${out}/14-my-house-form.png`, fullPage: true });
+    await fix.evaluate((n) => n.remove());
     await d.click('#mylist [data-fx="kitchen-tap"]'); await d.waitForTimeout(400);
     await d.screenshot({ path: `${out}/09-my-house.png` });
     await d.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));

@@ -1,34 +1,34 @@
 # Shutoff
 
-The tap leaks or the breaker trips. Tap it, and Shutoff shows the valve or breaker that stops it, with its picture, and everything else that goes off with it.
+Tap what leaks. Shutoff shows the valve or breaker that cuts it, which feeds it cuts, which still run, and what else goes off.
 
-Try it: **https://midknight56.github.io/shutoff/** (no sign in, no key, works offline after the first visit)
+Try it: **https://midknight56.github.io/shutoff/** (no sign in, no key; after the first visit has loaded, it works with no network)
 
-![The shower leaks: the route lights up from the shower to the hot water valve in the basement](docs/pictures/02-shower-leak.png)
+![The shower leaks, not sure if hot or cold: Shutoff names the water main, the only valve that cuts both feeds, and offers the two nearest valves together](docs/pictures/02-shower-leak.png)
 
 ## Judging criteria at a glance
 
-**Relate and connected context.** A house is four supply graphs in one: water, hot water, power and gas, each a chain from a main to a fixture. "What stops this leak" is a bounded walk up the chain ([queries/01-stop-leak.cypher](queries/01-stop-leak.cypher)). "What goes off" is a walk down ([queries/04-goes-off.cypher](queries/04-goes-off.cypher)). The answer for the upstairs shower crosses two supplies in 4 steps: shower, hot valve, water heater, heater breaker, main breaker. Relate runs in all three of its forms here: a folder of notes (`store/house/`), one `.rl` file (`store/house.rl`) and the WebAssembly build in the page, which keeps your own house in the browser's durable `opfs://` store.
+**Relate and connected context.** A house is four supply graphs in one: cold water, hot water, power and gas. Each feed is its own link type. "What stops this leak" is a walk up from the fixture, one feed at a time ([queries/01-stop-leak.cypher](queries/01-stop-leak.cypher)). "What goes off" is a walk down that names the feed each fixture loses ([queries/04-goes-off.cypher](queries/04-goes-off.cypher)). The upstairs shower depends on 6 controls across two supplies. The farthest is the main breaker, 4 steps away: shower, hot main out, water heater, heater breaker, main breaker. The page draws that route from the path Relate returns. Relate runs in three forms here: a folder of notes (`store/house/`), one `.rl` file (`store/house.rl`), and the WebAssembly build in the page, which keeps your own house in the browser's `opfs://` store.
 
-**Functionality and completeness.** 173 things and 303 links in the demo house, 24 query files, a CLI with 8 commands, and a page that answers every question with no server. 58 Python tests and 8 browser tests pass. The page restarts its engine when a question takes over 2 seconds, and a test proves it.
+**Functionality and completeness.** The demo house holds 173 things and 303 links. 34 query files hold every question. The CLI has 8 commands. The page answers stop, what goes off, what feeds this, away and gaps, and edits your own house, with no server. What if runs in the CLI only. 87 Python tests and 10 browser tests pass. Each new test was first shown failing; the commit messages hold those runs.
 
-**Usefulness.** In the bad minute you need one answer: which valve. The nearest valve keeps the rest of the house running: the kitchen tap's own stop turns off 2 things, the main turns off 15. A house sitter or the next owner gets the same answers with the picture of each valve. The Gaps list shows what the record is missing before you need it.
+**Usefulness.** A leak at the shower asks: cold, hot or not sure. Not sure gives only a valve that cuts both feeds, or the nearest valve of each feed together. Each answer says which feeds the valve cuts and which still run, where the valve is, and what else goes off. Ties go to the valve that turns off fewer things. Owners add their own valves with a photo and an exact spot, change them and remove them. The Gaps tab lists 7 holes in the demo record.
 
-**Documentation and reproducibility.** Every command below shows its real output, and a test runs each one on a fresh copy of the repo and compares ([tests/test_readme.py](tests/test_readme.py)). The notes in `store/house/` read like a house binder on GitHub, one note per valve, breaker and fixture.
+**Documentation and reproducibility.** Every command in "Setup and run" that is marked Bash and shows output has its real output pasted under it. A test copies the tracked files to a new folder, runs those commands and compares the output line by line ([tests/test_readme.py](tests/test_readme.py)). It skips the `relate` command when that tool is not installed. Setup has separate PowerShell and Bash steps.
 
-**Creativity.** A house record as a graph that answers in the basement with no signal, and that goes with the house as one file when it is sold.
+**Creativity.** A house binder that is also a graph: it answers in the basement with no network, reads like notes on GitHub, and goes with the house as one file.
 
 ## Use case
 
-You see water on the floor. You do not know which valve under which sink, or which breaker in which panel, turns it off. Shutoff knows, because the house is written down as what feeds what. It shows the nearest control first, with a picture card of it, how many steps up the line it is, and the list of everything that loses supply when you close it. It also answers the slow questions: what to switch off before two weeks away, what a tripped breaker carries, and where the record has gaps.
+You see water on the floor. You do not know which valve under which sink, or which breaker in which panel, turns it off. Shutoff knows, because the house is written down as what feeds what. A tap or a shower has two feeds, cold and hot, from two different valves. Shutoff asks which one leaks. It shows the valve, the feeds it cuts, the feeds that still run, where the valve is, and the list of everything that loses supply when you close it. It also answers the slow questions: what to switch off before two weeks away, what a breaker carries, and where the record has gaps.
 
-Safety: Shutoff only says close or switch off. For gas it says to leave and call a licensed gas fitter. For wiring it says to call a licensed electrician.
+Safety: Shutoff only says close or switch off. For gas it says to close the valve only if you can do so safely, leave the house, and call the gas company or a licensed gas fitter from outside. For wiring it says to call a licensed electrician.
 
 ## How it uses Relate
 
 **Mode: all three.** A directory store with the markdown codec (`store/house/`), a single file store (`store/house.rl`), and the in memory and `opfs://` stores of the WebAssembly build in the page.
 
-**Why this mode.** The notes folder is the house binder: a person can read and edit `store/house/Valve/water-main.md` on GitHub or in any notes app, and Relate reads the edit at the next open. The `.rl` file is the one file that goes with the house to the next owner, and the file the `relate` CLI and its MCP server open. The browser cannot open either of them, so the page loads the same house from `web/public/seed.cypher`; a test proves all three hold the same 173 things, 303 links and 7 gaps. Your own house, added in the page, lives in `opfs://house` and stays after a reload.
+**Why this mode.** The notes folder is the house binder. A person can read and edit `store/house/Valve/water-main.md` on GitHub or in a notes app, and Relate reads the edit at the next open (a test changes a valve's spot in its note and opens the store again). The `.rl` file is the one file the `relate` CLI and its MCP server open. The browser cannot open either of them, so the page loads the same house from `web/public/seed.cypher`. A test loads all three and compares the counts, the links, the node properties (all but the codec's own `type`, `labels` and `body` fields) and the 7 gaps. Your own house, added in the page, lives in `opfs://house` and stays after a reload.
 
 **What the graph models.**
 
@@ -36,36 +36,50 @@ Safety: Shutoff only says close or switch off. For gas it says to leave and call
 | --- | --- |
 | `Room` | name, floor |
 | `Fixture` | name, kind, critical (a freezer or sump pump must not lose power) |
-| `Valve` | name, supply, main |
-| `Breaker` | name, amps, main |
+| `Valve` | name, supply (water, hot or gas), main, spot (exactly where it is) |
+| `Breaker` | name, amps, main, slot, spot |
 | `Panel` | name |
-| `Picture` | name, file (a picture card of a control) |
+| `Picture` | name, file (a drawn card, or your own photo) |
 | `Service` | name, date, what, who |
 
 | Link | Means |
 | --- | --- |
-| `WATER_FROM`, `HOT_FROM`, `POWER_FROM`, `GAS_FROM` | this thing is fed by that one, by that supply |
+| `WATER_FROM` | fed with cold water by that valve |
+| `HOT_FROM` | fed with hot water by that valve (a hot valve is fed by the water heater) |
+| `POWER_FROM` | fed with power by that breaker |
+| `GAS_FROM` | fed with gas by that valve |
 | `IN` | in a room |
 | `IN_PANEL` | a breaker in a panel |
 | `SHOWS` | a picture shows a control |
 | `ON` | a service note is about a thing |
 
-Each supply has its own link type, so no query needs a filter inside a path. Every walk is bounded at 12 steps and closes its set before it filters.
+The water heater is a fixture and a source. It is fed by cold water and by its breaker, and it feeds the hot valves. Each supply has its own link type, so no query needs a filter inside a path. Every walk has an upper bound of 12 links or less, and collects its set before it filters. A lint test checks all query files for these rules.
 
 ## Setup and run
 
-You need Python 3.9 or newer. The `relate` CLI is only for the last step.
+You need Python 3.10 or newer (tested on 3.10 and 3.12) and Git. The `relate` CLI is only for one step below. The page needs Node 20 or newer.
 
-```text
+PowerShell (Windows):
+
+```powershell
 git clone https://github.com/Midknight56/shutoff
 cd shutoff
 python -m venv .venv
-.venv\Scripts\activate        (on macOS or Linux: source .venv/bin/activate)
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt --quiet
 ```
 
-```bash
-pip install -r requirements.txt --quiet
+Bash (macOS, Linux):
+
+```sh
+git clone https://github.com/Midknight56/shutoff
+cd shutoff
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt --quiet
 ```
+
+The commands below are the same in both shells, with the virtual environment active.
 
 Check the house and list the gaps in its record:
 
@@ -85,49 +99,81 @@ gap: basement-circuit carries a critical thing beside ordinary ones
 7 gaps
 ```
 
-The shower upstairs leaks. What stops it?
+The shower upstairs leaks, and you cannot tell if it is hot or cold:
 
 ```bash
 python -m shutoff stop main-bath-shower
 ```
 
 ```text
-close hot-main-out in the utility room
+leak at main-bath-shower, not sure if hot or cold. It has 2 feeds: cold water from upstairs-cold-branch, hot water from hot-main-out
+close water-main in the utility room: it cuts cold water and hot water
+where: where the pipe comes through the front wall, left of the heater, blue lever
+picture: pictures/water-main.svg
+goes off with it (15): dishwasher, fridge-ice-maker, half-bath-sink, half-bath-toilet, kids-bath-sink, kids-bath-toilet, kids-bath-tub, kitchen-tap, main-bath-shower, main-bath-sink, main-bath-toilet, outdoor-tap, utility-sink, washer, water-heater
+or close both nearest valves: upstairs-cold-branch and hot-main-out
+```
+
+It is the hot side:
+
+```bash
+python -m shutoff stop main-bath-shower --supply hot
+```
+
+```text
+leak at main-bath-shower, the hot side. It has 2 feeds: cold water from upstairs-cold-branch, hot water from hot-main-out
+close hot-main-out in the utility room: it cuts hot water
+still on: cold water from upstairs-cold-branch
+where: on the hot pipe on top of the water heater, red handle
 picture: pictures/hot-main-out.svg
-goes off with it (9): dishwasher, half-bath-sink, kids-bath-sink, kids-bath-tub, kitchen-tap, main-bath-shower, main-bath-sink, utility-sink, washer
+goes off with it (9): dishwasher, half-bath-sink (hot only, cold stays), kids-bath-sink (hot only, cold stays), kids-bath-tub (hot only, cold stays), kitchen-tap (hot only, cold stays), main-bath-shower (hot only, cold stays), main-bath-sink (hot only, cold stays), utility-sink (hot only, cold stays), washer (hot only, cold stays)
 the main, water-main, would turn off 15 things
 ```
 
-Everything the shower depends on, across water and power:
+Everything the shower depends on, across water and power, with the route Relate returns:
 
 ```bash
 python -m shutoff depends main-bath-shower
 ```
 
 ```text
-1 step: hot-main-out (valve)
-1 step: upstairs-cold-branch (valve)
-2 steps: water-main (valve, main)
-3 steps: heater-breaker (breaker)
-3 steps: heater-cold-in (valve)
-4 steps: main-breaker (breaker, main)
+1 step: hot-main-out (valve), direct
+1 step: upstairs-cold-branch (valve), direct
+2 steps: water-main (valve, main) via upstairs-cold-branch
+3 steps: heater-breaker (breaker) via hot-main-out > water-heater
+3 steps: heater-cold-in (valve) via hot-main-out > water-heater
+4 steps: main-breaker (breaker, main) via hot-main-out > water-heater > heater-breaker
 ```
 
-What if the upstairs branch valve were closed? This runs in a transaction and rolls back:
+What if the heater's cold inlet were closed? This runs on a copy in memory, in a transaction that rolls back:
 
 ```bash
-python -m shutoff whatif close upstairs-cold-branch
+python -m shutoff whatif close heater-cold-in
 ```
 
 ```text
-if upstairs-cold-branch were closed, 6 supplies are cut:
-  kids-bath-sink loses water
-  kids-bath-toilet loses water
-  kids-bath-tub loses water
-  main-bath-shower loses water
-  main-bath-sink loses water
-  main-bath-toilet loses water
+if heater-cold-in were closed, 10 supplies are cut:
+  dishwasher loses hot water
+  half-bath-sink loses hot water
+  kids-bath-sink loses hot water
+  kids-bath-tub loses hot water
+  kitchen-tap loses hot water
+  main-bath-shower loses hot water
+  main-bath-sink loses hot water
+  utility-sink loses hot water
+  washer loses hot water
+  water-heater loses cold water
 rolled back: the house is unchanged
+```
+
+The heater breaker cuts power to the heater only. The hot taps still get water:
+
+```bash
+python -m shutoff off heater-breaker
+```
+
+```text
+1 thing loses supply: water-heater
 ```
 
 Away for two weeks:
@@ -143,35 +189,41 @@ keep on: basement-circuit, freezer-circuit, fridge-circuit, furnace-circuit, smo
 gas: leave it as it is. If it is closed, a licensed gas fitter turns it back on.
 ```
 
-The same query files run in the `relate` CLI you already have ([install it](https://relatedb.ai/docs/get-started/install/)):
+The same query files run in the `relate` CLI ([install it](https://relatedb.ai/docs/get-started/install/)). In Bash:
 
 ```bash
 relate query -d store/house.rl --read-only --mode table --param control=kitchen-cold-stop < queries/04-goes-off.cypher
 ```
 
 ```text
-+--------------------+-------------+----------+
-| name               | kind        | critical |
-+--------------------+-------------+----------+
-| "fridge-ice-maker" | "appliance" | false    |
-| "kitchen-tap"      | "tap"       | false    |
-+--------------------+-------------+----------+
++--------------------+-------------+----------+--------------+
+| name               | kind        | critical | feed         |
++--------------------+-------------+----------+--------------+
+| "fridge-ice-maker" | "appliance" | false    | "WATER_FROM" |
+| "kitchen-tap"      | "tap"       | false    | "WATER_FROM" |
++--------------------+-------------+----------+--------------+
 ```
 
-All commands: `python -m shutoff check | stop <fixture> [--supply water|hot|power|gas] | off <control> | depends <fixture> | away | whatif close <control> | import <house.cypher> --to <folder> | build`.
+In PowerShell, which has no `<`:
+
+```powershell
+Get-Content -Raw queries\04-goes-off.cypher | relate query -d store\house.rl --read-only --mode table --param control=kitchen-cold-stop
+```
+
+All commands: `python -m shutoff check | stop <fixture> [--supply water|cold|hot|power|gas] | off <control> | depends <fixture> | away | whatif close <control> | import <house.cypher> --to <folder> | build`.
 
 ### The page on your own machine
 
-You need Node 18 or newer.
+You need Node 20 or newer.
 
-```text
+```sh
 cd web
 npm ci
 npm run build
 npm run serve
 ```
 
-Then open http://127.0.0.1:5174/. Tap a fixture. Tap a diamond (a valve) or a panel. Open "My house" to add your own; "Save as house.cypher" gives a file that `python -m shutoff import house.cypher --to store/mine` turns into notes and a `.rl` file.
+Then open http://127.0.0.1:5174/. Tap a fixture, then Cold, Hot or Not sure. Tap "What feeds this?" for every valve and breaker it depends on, with each route drawn. Tap a diamond (a valve) or a panel. Open "My house" to add your own rooms, valves, breakers and fixtures, with a photo and an exact spot. "Save as house.cypher" gives a file with the photos inside. "Open a saved house" loads it back. `python -m shutoff import house.cypher --to store/mine` turns it into notes, a `.rl` file and a folder of photos.
 
 ### Ask it from an agent
 
@@ -181,17 +233,35 @@ Relate's own MCP server opens the house read only, with no code of ours:
 {"mcpServers": {"shutoff-house": {"command": "relate", "args": ["serve", "--mcp", "stdio", "--database", "store/house.rl", "--read-only"]}}}
 ```
 
-[docs/AGENT.md](docs/AGENT.md) lists 5 questions an agent can ask, each with its Cypher. A test starts this server and asks it what goes off with the kitchen stop ([tests/test_mcp.py](tests/test_mcp.py)).
+[docs/AGENT.md](docs/AGENT.md) lists 5 questions an agent can ask. It quotes each query file word for word, and a test checks the quotes against the files. Another test starts this server and asks it what goes off with the kitchen stop, with the same query file ([tests/test_mcp.py](tests/test_mcp.py)).
 
 ### Tests
 
-```text
-pip install -r requirements-dev.txt
+`tools/guard.py` runs a command under a memory cap and a time limit, and stops the command and all its children when it passes either. On Windows it uses a job object. On Linux and macOS it watches the memory of the whole process group. Every test that runs Relate goes through it, and the page tests call the CLI through it too.
+
+PowerShell (Windows):
+
+```powershell
+python -m pip install -r requirements-dev.txt
 python -I tools/guard.py --mem-mb 1500 --secs 240 -- .venv\Scripts\python.exe -m pytest -q
-cd web && npx playwright test
+cd web
+npm ci
+npx playwright install chromium
+npm run build
+npx playwright test
 ```
 
-`tools/guard.py` runs a command under a hard memory cap and a time limit. Every test that touches Relate runs through it.
+Bash (macOS, Linux):
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -I tools/guard.py --mem-mb 1500 --secs 240 -- .venv/bin/python -m pytest -q
+cd web
+npm ci
+npx playwright install chromium
+npm run build
+npx playwright test
+```
 
 ## Where the data lives
 
@@ -201,8 +271,8 @@ cd web && npx playwright test
 | `store/house.rl` | The same house as one file, for the `relate` CLI and the MCP server |
 | `store/house-fixed/`, `store/house-fixed.rl` | The same house with every gap repaired: 0 gaps |
 | `web/public/seed.cypher` | The same house as a script, for the page |
-| `queries/` | Every question, one statement per file, shared by the CLI, the tests and the page |
-| `pictures/` | The picture cards of the valves and breakers |
+| `queries/` | Every question, one statement per file. The CLI, the tests, the page and the agent guide use these files. The builder and the export write their own `CREATE` lines. |
+| `pictures/` | Drawn picture cards of the demo valves and breakers |
 | `opfs://house` | Your own house, in your browser only. Nothing is sent anywhere. |
 
 `python -m shutoff build` makes the stores, the seed and the cards from `shutoff/house.py`. The demo house is invented: no real address, person or home ([docs/DATA.md](docs/DATA.md)).
@@ -211,7 +281,7 @@ cd web && npx playwright test
 
 | Part | When |
 | --- | --- |
-| All code, data, queries, pictures and tests in this repo | Written during the contest, from 3 Dec 2026 |
+| All code, data, queries, pictures and tests in this repo | Written during the contest, first commit 3 Dec 2026 |
 | Relate (`relate-db` 1.5.0, `@relate/relate-wasm` 1.5.0) | Open source, by Neo4j |
 | pytest, Playwright | Open source test tools |
 

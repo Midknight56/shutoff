@@ -259,3 +259,27 @@ def test_import_writes_the_photos(tmp_path):
     assert photo.read_bytes() == b'\x89PNG\r\n\x1a\nfake'
     with store.connect(str(tmp_path / 'mine'), read_only=True) as c:
         assert checks.controls(c)['cold-stop']['picture'] == 'mine-pictures/cold-stop-photo.png'
+
+
+def test_hand_edit_of_a_note_is_read_at_the_next_open(tmp_path):
+    """The notes store is a house binder a person can edit: change a valve's spot in its note, open again, and the
+    answer carries the new spot."""
+    import shutil
+    copy = tmp_path / 'house'
+    shutil.copytree(HOUSE, copy)
+    note = copy / 'Valve' / 'kitchen-cold-stop.md'
+    text = note.read_text(encoding='utf-8')
+    assert 'spot: under the sink, left side, behind the bin' in text
+    note.write_text(text.replace('spot: under the sink, left side, behind the bin', 'spot: under the sink, right side'),
+                    encoding='utf-8')
+    with store.connect(str(copy), read_only=True) as c:
+        assert checks.controls(c)['kitchen-cold-stop']['spot'] == 'under the sink, right side'
+
+
+def test_agent_guide_quotes_the_query_files():
+    """docs/AGENT.md quotes 5 query files. Each quote must be the file's statement, word for word."""
+    text = open(os.path.join(ROOT, 'docs', 'AGENT.md'), encoding='utf-8').read()
+    quoted = re.findall(r'File: \[queries/([\w-]+)\.cypher\].*?```cypher\n(.*?)```', text, re.S)
+    assert len(quoted) == 5
+    for name, body in quoted:
+        assert body.strip() == store.load_query(name)[1], name

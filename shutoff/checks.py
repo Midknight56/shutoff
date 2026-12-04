@@ -1,4 +1,4 @@
-"""The answers the CLI and the tests use. Each one runs the query files; no Cypher lives here."""
+"""The answers the CLI and the tests use. Each one runs the query files in queries/; no Cypher lives here."""
 from . import store
 
 FEED = {'WATER_FROM': 'cold', 'HOT_FROM': 'hot', 'POWER_FROM': 'power', 'GAS_FROM': 'gas'}
@@ -120,9 +120,7 @@ def whatif_close(conn, control):
     mem.autocommit = False
     try:
         # Closed = cut off from its own source, and no longer a main.
-        mem.execute('MATCH (c:Valve|Breaker {name: $c})-[r:WATER_FROM|HOT_FROM|POWER_FROM|GAS_FROM]->() DELETE r',
-                    {'c': control})
-        mem.execute('MATCH (c:Valve|Breaker {name: $c}) SET c.main = false', {'c': control})
+        store.ask(mem, 'whatif-cut', control=control)
         lost = [x for x in no_path(mem) if x not in already]
     finally:
         mem.rollback()

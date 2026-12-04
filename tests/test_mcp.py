@@ -1,10 +1,13 @@
-"""Relate's own MCP server opens the house read only and answers a question from docs/AGENT.md."""
+"""Relate's own MCP server opens the house read only and answers a question from docs/AGENT.md, with the
+same query file the CLI and the page use."""
 import json
 import os
 import shutil
 import subprocess
 
 import pytest
+
+from shutoff import store
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -24,9 +27,7 @@ def test_mcp_server_answers():
         {'jsonrpc': '2.0', 'method': 'notifications/initialized'},
         {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'},
         {'jsonrpc': '2.0', 'id': 3, 'method': 'tools/call', 'params': {'name': 'read_cypher', 'arguments': {
-            'statement': "MATCH (c:Valve|Breaker {name: $control})<-[:WATER_FROM|HOT_FROM|POWER_FROM|GAS_FROM*1..12]-(x) "
-                     "WITH collect(DISTINCT x) AS seen UNWIND seen AS x WITH x WHERE x:Fixture RETURN x.name AS name "
-                     "ORDER BY name", 'parameters': {'control': 'kitchen-cold-stop'}}}},
+            'statement': store.load_query('goes-off')[1], 'parameters': {'control': 'kitchen-cold-stop'}}}},
     ]
     p = subprocess.run([exe, 'serve', '--mcp', 'stdio', '--database', 'store/house.rl', '--read-only'], cwd=ROOT,
                        input=''.join(json.dumps(m) + '\n' for m in msgs), capture_output=True, text=True, timeout=30)
