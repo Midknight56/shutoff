@@ -10,11 +10,12 @@ const ROOT = path.resolve('..');
 const port = 5240 + Math.floor(Math.random() * 50);
 const py = path.join(ROOT, '.venv', 'Scripts', 'python.exe');
 const relate = path.join(process.env.LOCALAPPDATA, 'Programs', 'relate', 'relate.exe');
-const run = (exe, args, input) => execFileSync(exe, args, { cwd: ROOT, input, encoding: 'utf8' }).replace(/\r/g, '').trimEnd();
+// every run of Relate goes through the guard (memory cap and time limit); the guard's own line goes to stderr
+const run = (exe, args, input) => execFileSync(py, ['-I', path.join(ROOT, 'tools', 'guard.py'), '--mem-mb', '1500', '--secs', '60', '--', exe, ...args],
+  { cwd: ROOT, input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }).replace(/\r/g, '').trimEnd();
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 // Real outputs, read now from the entry.
-const depends = run(py, ['-m', 'shutoff', 'depends', 'main-bath-shower']);
 const check = run(py, ['-m', 'shutoff', 'check']);
 const goesOff = run(relate, ['query', '-d', 'store/house.rl', '--read-only', '--mode', 'table', '--param', 'control=kitchen-cold-stop'],
   fs.readFileSync(path.join(ROOT, 'queries', '04-goes-off.cypher'), 'utf8'));
@@ -32,7 +33,6 @@ const term = (title, steps) => `<!doctype html><meta charset=utf-8><style>${css}
 for(const ch of '> '+cmd){p.textContent+=ch;await new Promise(r=>setTimeout(r,28));}
 t.append('\\n');await new Promise(r=>setTimeout(r,350));const s=document.createElement('span');s.className='o';s.textContent=o+'\\n\\n';t.append(s);
 await new Promise(r=>setTimeout(r,900));}window.done=true;})();</script>`;
-fs.writeFileSync(path.join(extra, 'depends.html'), term('shutoff', [['python -m shutoff depends main-bath-shower', depends]]));
 fs.writeFileSync(path.join(extra, 'cli.html'), term('shutoff', [['python -m shutoff check', check],
   ['relate query -d store/house.rl --read-only --mode table --param control=kitchen-cold-stop < queries/04-goes-off.cypher', goesOff]]));
 fs.writeFileSync(path.join(extra, 'note.html'), term('store/house/Fixture/main-bath-shower.md', [['type store\\house\\Fixture\\main-bath-shower.md', note]]));
@@ -88,19 +88,21 @@ try {
   const start = (Date.now() - t0) / 1000;
   mark('Water on the floor. Tap where it comes from.');
   await wait(900);
-  await tap(page.locator('[data-name="main-bath-shower"]'), 3200);
-  mark('The nearest valve, its picture, and what goes off.');
-  await wait(6000);
-  mark('The main would cut 15 things. The nearest cuts 9.');
-  await tap(page.locator('[data-pick="water-main"]'), 3500);
-  await tap(page.locator('[data-pick="hot-main-out"]'), 2000);
+  await tap(page.locator('[data-name="main-bath-shower"]'), 1500);
+  mark('Two feeds, cold and hot. Not sure which? Only the main cuts both.');
+  await wait(5500);
+  mark('Or close the two nearest valves together: 11 things off, not 15.');
+  await tap(page.locator('[data-pick="pair"]'), 4000);
+  mark('Hot side: the hot valve cuts hot only. Cold still runs.');
+  await tap(page.locator('[data-feed="hot"]'), 5500);
+  mark('What feeds it: the route Relate returns, 4 steps to the main breaker.');
+  await tap(page.locator('#feeds-btn'), 600);
+  await page.locator('#panel').evaluate((e) => e.scrollTo({ top: 0 }));
+  await wait(5000);
   mark('Breakers too. The fridge is on its own 15 amp circuit.');
   await tap(page.locator('[data-supply="power"]'), 700);
   await tap(page.locator('[data-name="fridge"]'), 3500);
-  await tap(page.locator('[data-name="main-panel"]'), 3500);
-  mark('One answer, two supplies, 4 steps.');
-  await page.goto(`${base}/_film/depends.html`);
-  await page.waitForFunction(() => window.done, null, { timeout: 30000 }); await wait(2500);
+  await tap(page.locator('[data-name="main-panel"]'), 3000);
   await page.goto(`${base}/index.html`); await ready(); await page.mouse.move(900, 300);
   mark('Cannot tell where? Close the main.');
   await tap(page.locator('#leak'), 5000);
@@ -108,7 +110,12 @@ try {
   await tap(page.locator('[data-tab="away"]'), 5500);
   mark('7 gaps in the record, found before you need them.');
   await tap(page.locator('[data-tab="gaps"]'), 5000);
-  mark('Your own house stays in your browser.');
+  // a photo of the valve: the drawn card of the demo's water main stands in for a phone photo
+  const card = await browser.newPage({ viewport: { width: 400, height: 300 } });
+  await card.goto(`${base}/pictures/water-main.svg`);
+  const photo = await card.screenshot({ clip: { x: 60, y: 40, width: 280, height: 150 } });
+  await card.close();
+  mark('Your own house: each valve with a photo and its exact spot.');
   await tap(page.locator('[data-tab="mine"]'), 500);
   await tap(page.locator('#go-mine'), 300);
   await page.waitForSelector('#panel[data-busy="0"] #f-room');
@@ -117,25 +124,27 @@ try {
     for (const [k, v] of items) {
       const loc = page.locator(`${form} [name=${k}]`);
       if (v === true) await tap(loc, 150);
-      else if (['kind', 'floor', 'from', 'room', 'supply'].includes(k)) await loc.selectOption(v);
-      else { await tap(loc, 100); await loc.pressSequentially(v, { delay: 45 }); }
+      else if (k === 'photo') { await loc.scrollIntoViewIfNeeded(); await loc.setInputFiles({ name: 'valve.png', mimeType: 'image/png', buffer: v }); await wait(300); }
+      else if (['kind', 'floor', 'from', 'room', 'supply', 'cold', 'hot', 'power', 'gas'].includes(k)) await loc.selectOption(v);
+      else { await tap(loc, 100); await loc.pressSequentially(v, { delay: 40 }); }
     }
     const name = items[0][1].toLowerCase();
     await tap(page.locator(`${form} button`), 200);
     try { await page.waitForFunction((n) => document.querySelector('#status').textContent.toLowerCase().includes('saved ' + n), name, { timeout: 8000 }); }
     catch (e) { await page.screenshot({ path: path.join(out, 'fail.png') }); throw new Error(form + ' status: ' + await page.locator('#status').textContent()); }
-    await wait(500);
+    await wait(400);
     await page.waitForSelector('#panel[data-busy="0"] #f-room');
   };
   await fill('#f-room', [['name', 'Kitchen'], ['floor', 'ground']]);
-  await fill('#f-control', [['name', 'Sink stop'], ['main', true], ['room', 'kitchen']]);
-  await fill('#f-fixture', [['name', 'Kitchen tap'], ['kind', 'tap'], ['room', 'kitchen'], ['from', 'sink-stop']]);
+  await fill('#f-control', [['name', 'Sink stop'], ['main', true], ['room', 'kitchen'], ['spot', 'under the sink, left side'], ['photo', photo]]);
+  await fill('#f-fixture', [['name', 'Kitchen tap'], ['kind', 'tap'], ['room', 'kitchen'], ['cold', 'sink-stop']]);
+  mark('It is still there after a reload.');
   await page.reload(); await ready();
-  await tap(page.locator('[data-tab="mine"]'), 300);
-  await tap(page.locator('#go-mine'), 300);
-  await page.waitForSelector('#mylist [data-fx="kitchen-tap"]');
-  await tap(page.locator('#mylist [data-fx="kitchen-tap"]'), 3000);
+  const tapBtn = page.locator('#mylist [data-fx="kitchen-tap"]');
+  await tapBtn.waitFor();
+  await tap(tapBtn, 3500);
   await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+  await page.evaluate(() => localStorage.setItem('shutoff-house', 'demo'));
   mark('The same questions from the CLI.');
   await page.goto(`${base}/_film/cli.html`);
   await page.waitForFunction(() => window.done, null, { timeout: 40000 }); await wait(2000);
