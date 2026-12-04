@@ -39,7 +39,7 @@ fs.writeFileSync(path.join(extra, 'note.html'), term('store/house/Fixture/main-b
 fs.writeFileSync(path.join(extra, 'phone.html'), `<!doctype html><meta charset=utf-8><style>body{margin:0;background:#0f1b2d;height:100vh;display:flex;
   justify-content:center;align-items:center;gap:60px;font:700 30px system-ui;color:#f3efe6}.ph{width:390px;height:844px;border:14px solid #22395a;
   border-radius:44px;overflow:hidden;background:#0f1b2d;box-shadow:0 20px 60px #0008}iframe{width:390px;height:844px;border:0;display:block}
-  #sig{color:#ffb703;max-width:360px}</style><div class=ph><iframe id=f></iframe></div><div id=sig>No signal.<br>Still answers.</div>`);
+  #sig{color:#ffb703;max-width:360px}</style><div class=ph><iframe id=f></iframe></div><div id=sig>Network off.<br>Still answers.</div>`);
 fs.writeFileSync(path.join(extra, 'end.html'), `<!doctype html><meta charset=utf-8><style>body{margin:0;background:#0f1b2d;color:#f3efe6;height:100vh;
   display:flex;flex-direction:column;justify-content:center;align-items:center;font-family:system-ui}h1{font-size:96px;margin:0}
   p{font-size:32px;color:#ffb703;margin:16px 0 0}small{font-size:22px;color:#a9b8cc;margin-top:28px}</style>
@@ -104,7 +104,7 @@ try {
   await tap(page.locator('[data-name="fridge"]'), 3500);
   await tap(page.locator('[data-name="main-panel"]'), 3000);
   await page.goto(`${base}/index.html`); await ready(); await page.mouse.move(900, 300);
-  mark('Cannot tell where? Close the main.');
+  mark('Cannot tell where? Close the main. It also names what the main does not feed.');
   await tap(page.locator('#leak'), 5000);
   mark('Away for two weeks: close 1 valve, switch off 18, keep 5 on.');
   await tap(page.locator('[data-tab="away"]'), 5500);
@@ -113,9 +113,9 @@ try {
   // a photo of the valve: the drawn card of the demo's water main stands in for a phone photo
   const card = await browser.newPage({ viewport: { width: 400, height: 300 } });
   await card.goto(`${base}/pictures/water-main.svg`);
-  const photo = await card.screenshot({ clip: { x: 60, y: 40, width: 280, height: 150 } });
+  const photo = await card.screenshot({ clip: { x: 60, y: 48, width: 280, height: 142 } });
   await card.close();
-  mark('Your own house: each valve with a photo and its exact spot.');
+  mark('Your own house: a short first setup, each valve with a photo and its exact spot.');
   await tap(page.locator('[data-tab="mine"]'), 500);
   await tap(page.locator('#go-mine'), 300);
   await page.waitForSelector('#panel[data-busy="0"] #f-room');
@@ -151,7 +151,7 @@ try {
   mark('The house record is a folder of notes.');
   await page.goto(`${base}/_film/note.html`);
   await page.waitForFunction(() => window.done, null, { timeout: 30000 }); await wait(2500);
-  mark('Works on a phone, with no signal.');
+  mark('Phone size in Chromium, network cut. It still answers.');
   await page.goto(`${base}/_film/phone.html`);
   await ctx.setOffline(true);
   await page.evaluate(() => { document.getElementById('f').src = '/index.html'; });
