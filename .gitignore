@@ -10,3 +10,5 @@ spike/out/
 store/*/.relate.lock
 store/*/.relate.writer
 .pytest_cache/
+web/spike/wasm/
+web/public/wasm/
