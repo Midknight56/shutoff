@@ -7,3 +7,6 @@ node_modules/
 web/dist/
 .env
 spike/out/
+store/*/.relate.lock
+store/*/.relate.writer
+.pytest_cache/

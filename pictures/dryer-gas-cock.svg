@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" width="420" height="300" font-family="system-ui, sans-serif">
+  <title>dryer gas cock: gas valve in the laundry</title>
+  <rect width="420" height="300" rx="18" fill="#fbf7ef"/>
+  <rect x="8" y="8" width="404" height="284" rx="14" fill="none" stroke="#d9a400" stroke-width="6"/>
+  
+  <rect x="40" y="132" width="340" height="34" rx="6" fill="#d9a400" stroke="#1d2433" stroke-width="4"/>
+  <rect x="176" y="118" width="68" height="62" rx="10" fill="#d8d2c4" stroke="#1d2433" stroke-width="4"/>
+  <rect x="150" y="96" width="120" height="16" rx="8" fill="#1d2433" transform="rotate(0 210 104)"/><circle cx="210" cy="104" r="12" fill="#d9a400" stroke="#1d2433" stroke-width="4"/>
+  <text x="28" y="222" font-size="26" font-weight="800" fill="#1d2433">dryer gas cock</text>
+  <text x="28" y="250" font-size="17" fill="#1d2433">gas valve, laundry</text>
+  <text x="28" y="276" font-size="17" font-weight="700" fill="#d9a400">Turn the lever across the pipe to close.</text>
+</svg>

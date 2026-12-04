@@ -1,0 +1,1680 @@
+{
+  "codec": "markdown",
+  "checkpoint_lsn": 8,
+  "commit_ts": 8,
+  "value_encoding": 2,
+  "next_node_id": 177,
+  "next_rel_id": 309,
+  "indexes": [
+    {
+      "name": "breaker_name",
+      "labels": [
+        "Breaker"
+      ],
+      "properties": [
+        "name#RANGE#breaker_name"
+      ],
+      "type": "RANGE",
+      "index_config": {},
+      "entity_type": "NODE"
+    },
+    {
+      "name": "fixture_name",
+      "labels": [
+        "Fixture"
+      ],
+      "properties": [
+        "name#RANGE#fixture_name"
+      ],
+      "type": "RANGE",
+      "index_config": {},
+      "entity_type": "NODE"
+    },
+    {
+      "name": "panel_name",
+      "labels": [
+        "Panel"
+      ],
+      "properties": [
+        "name#RANGE#panel_name"
+      ],
+      "type": "RANGE",
+      "index_config": {},
+      "entity_type": "NODE"
+    },
+    {
+      "name": "picture_name",
+      "labels": [
+        "Picture"
+      ],
+      "properties": [
+        "name#RANGE#picture_name"
+      ],
+      "type": "RANGE",
+      "index_config": {},
+      "entity_type": "NODE"
+    },
+    {
+      "name": "room_name",
+      "labels": [
+        "Room"
+      ],
+      "properties": [
+        "name#RANGE#room_name"
+      ],
+      "type": "RANGE",
+      "index_config": {},
+      "entity_type": "NODE"
+    },
+    {
+      "name": "service_name",
+      "labels": [
+        "Service"
+      ],
+      "properties": [
+        "name#RANGE#service_name"
+      ],
+      "type": "RANGE",
+      "index_config": {},
+      "entity_type": "NODE"
+    },
+    {
+      "name": "valve_name",
+      "labels": [
+        "Valve"
+      ],
+      "properties": [
+        "name#RANGE#valve_name"
+      ],
+      "type": "RANGE",
+      "index_config": {},
+      "entity_type": "NODE"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "breaker_name",
+      "label": "Breaker",
+      "properties": [
+        "name"
+      ],
+      "type": "unique",
+      "property_type": null,
+      "entity_type": "NODE",
+      "enforced_label": null
+    },
+    {
+      "name": "fixture_name",
+      "label": "Fixture",
+      "properties": [
+        "name"
+      ],
+      "type": "unique",
+      "property_type": null,
+      "entity_type": "NODE",
+      "enforced_label": null
+    },
+    {
+      "name": "panel_name",
+      "label": "Panel",
+      "properties": [
+        "name"
+      ],
+      "type": "unique",
+      "property_type": null,
+      "entity_type": "NODE",
+      "enforced_label": null
+    },
+    {
+      "name": "picture_name",
+      "label": "Picture",
+      "properties": [
+        "name"
+      ],
+      "type": "unique",
+      "property_type": null,
+      "entity_type": "NODE",
+      "enforced_label": null
+    },
+    {
+      "name": "room_name",
+      "label": "Room",
+      "properties": [
+        "name"
+      ],
+      "type": "unique",
+      "property_type": null,
+      "entity_type": "NODE",
+      "enforced_label": null
+    },
+    {
+      "name": "service_name",
+      "label": "Service",
+      "properties": [
+        "name"
+      ],
+      "type": "unique",
+      "property_type": null,
+      "entity_type": "NODE",
+      "enforced_label": null
+    },
+    {
+      "name": "valve_name",
+      "label": "Valve",
+      "properties": [
+        "name"
+      ],
+      "type": "unique",
+      "property_type": null,
+      "entity_type": "NODE",
+      "enforced_label": null
+    }
+  ],
+  "theater": {
+    "databases": {
+      "neo4j": [
+        25,
+        false
+      ],
+      "system": [
+        25,
+        false
+      ],
+      "system_ontologies": [
+        25,
+        false
+      ]
+    },
+    "index_details": {
+      "breaker_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Breaker"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "fixture_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Fixture"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "panel_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Panel"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "picture_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Picture"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "room_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Room"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "service_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Service"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "valve_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Valve"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      }
+    },
+    "index_options": {
+      "breaker_name": {},
+      "fixture_name": {},
+      "panel_name": {},
+      "picture_name": {},
+      "room_name": {},
+      "service_name": {},
+      "valve_name": {}
+    },
+    "graph_types": {},
+    "current_graph_type": {
+      "node_types": [],
+      "edge_types": [],
+      "constraints": [],
+      "drop_constraint_names": []
+    },
+    "derived_constraints": {}
+  },
+  "read_only": false,
+  "learned": {
+    "keys": {
+      "Breaker": "name",
+      "Fixture": "name",
+      "Panel": "name",
+      "Picture": "name",
+      "Room": "name",
+      "Service": "name",
+      "Valve": "name"
+    },
+    "rel_types": [
+      "GAS_FROM",
+      "HOT_FROM",
+      "IN",
+      "IN_PANEL",
+      "ON",
+      "POWER_FROM",
+      "SHOWS",
+      "WATER_FROM"
+    ],
+    "raw_files": [],
+    "folded_keys": []
+  },
+  "embeddings": {},
+  "files": {
+    "Breaker/basement-circuit.md": {
+      "len": 178,
+      "crc": 2419236059,
+      "mtime": 1796358766372704300
+    },
+    "Breaker/bedroom-three-circuit.md": {
+      "len": 183,
+      "crc": 6807329,
+      "mtime": 1796358766373203700
+    },
+    "Breaker/bedroom-two-circuit.md": {
+      "len": 181,
+      "crc": 3114427348,
+      "mtime": 1796358766374209900
+    },
+    "Breaker/car-charger.md": {
+      "len": 167,
+      "crc": 366566714,
+      "mtime": 1796358766375251500
+    },
+    "Breaker/dining-room-circuit.md": {
+      "len": 181,
+      "crc": 512272164,
+      "mtime": 1796358766376279400
+    },
+    "Breaker/dishwasher-circuit.md": {
+      "len": 180,
+      "crc": 3112602209,
+      "mtime": 1796358766376784100
+    },
+    "Breaker/dryer-circuit.md": {
+      "len": 175,
+      "crc": 2414057578,
+      "mtime": 1796358766377283800
+    },
+    "Breaker/entry-lights.md": {
+      "len": 174,
+      "crc": 1559261288,
+      "mtime": 1796358766377786400
+    },
+    "Breaker/freezer-circuit.md": {
+      "len": 177,
+      "crc": 694455936,
+      "mtime": 1796358766379293700
+    },
+    "Breaker/fridge-circuit.md": {
+      "len": 176,
+      "crc": 3682025242,
+      "mtime": 1796358766380297200
+    },
+    "Breaker/furnace-circuit.md": {
+      "len": 177,
+      "crc": 1032418085,
+      "mtime": 1796358766380794700
+    },
+    "Breaker/garage-door-circuit.md": {
+      "len": 175,
+      "crc": 3847341341,
+      "mtime": 1796358766381796700
+    },
+    "Breaker/garage-outlets.md": {
+      "len": 170,
+      "crc": 3614507136,
+      "mtime": 1796358766382295200
+    },
+    "Breaker/garage-subpanel-feed.md": {
+      "len": 182,
+      "crc": 4085485932,
+      "mtime": 1796358766383299100
+    },
+    "Breaker/half-bath-circuit.md": {
+      "len": 179,
+      "crc": 2973877376,
+      "mtime": 1796358766383806700
+    },
+    "Breaker/heater-breaker.md": {
+      "len": 176,
+      "crc": 3926961928,
+      "mtime": 1796358766385320800
+    },
+    "Breaker/kids-bath-circuit.md": {
+      "len": 179,
+      "crc": 2103806286,
+      "mtime": 1796358766386828000
+    },
+    "Breaker/kitchen-counter-1.md": {
+      "len": 179,
+      "crc": 3647471949,
+      "mtime": 1796358766387827900
+    },
+    "Breaker/kitchen-counter-2.md": {
+      "len": 179,
+      "crc": 2415117694,
+      "mtime": 1796358766388832200
+    },
+    "Breaker/living-room-circuit.md": {
+      "len": 181,
+      "crc": 594871848,
+      "mtime": 1796358766389835800
+    },
+    "Breaker/main-bath-circuit.md": {
+      "len": 179,
+      "crc": 3887888295,
+      "mtime": 1796358766390336100
+    },
+    "Breaker/main-breaker.md": {
+      "len": 131,
+      "crc": 673746169,
+      "mtime": 1796358766391338400
+    },
+    "Breaker/microwave-circuit.md": {
+      "len": 179,
+      "crc": 39824722,
+      "mtime": 1796358766392343100
+    },
+    "Breaker/primary-bedroom-circuit.md": {
+      "len": 185,
+      "crc": 3031095982,
+      "mtime": 1796358766392841600
+    },
+    "Breaker/range-circuit.md": {
+      "len": 175,
+      "crc": 1105285756,
+      "mtime": 1796358766394348500
+    },
+    "Breaker/smoke-alarms.md": {
+      "len": 174,
+      "crc": 2006630023,
+      "mtime": 1796358766395351100
+    },
+    "Breaker/sump-pump-circuit.md": {
+      "len": 179,
+      "crc": 928791662,
+      "mtime": 1796358766395855800
+    },
+    "Breaker/washer-circuit.md": {
+      "len": 176,
+      "crc": 293143930,
+      "mtime": 1796358766396856700
+    },
+    "Fixture/attic-fan.md": {
+      "len": 141,
+      "crc": 3724721111,
+      "mtime": 1796358766397860300
+    },
+    "Fixture/bedroom-three-lights.md": {
+      "len": 163,
+      "crc": 1314566347,
+      "mtime": 1796358766397860300
+    },
+    "Fixture/bedroom-three-outlets.md": {
+      "len": 165,
+      "crc": 3867893473,
+      "mtime": 1796358766399866400
+    },
+    "Fixture/bedroom-two-lights.md": {
+      "len": 157,
+      "crc": 2863116774,
+      "mtime": 1796358766400365800
+    },
+    "Fixture/bedroom-two-outlets.md": {
+      "len": 159,
+      "crc": 1886794276,
+      "mtime": 1796358766401365800
+    },
+    "Fixture/car-charger-plug.md": {
+      "len": 145,
+      "crc": 2846254853,
+      "mtime": 1796358766402367300
+    },
+    "Fixture/chest-freezer.md": {
+      "len": 147,
+      "crc": 3562975463,
+      "mtime": 1796358766402866200
+    },
+    "Fixture/dining-room-lights.md": {
+      "len": 157,
+      "crc": 2510266226,
+      "mtime": 1796358766404372700
+    },
+    "Fixture/dining-room-outlets.md": {
+      "len": 159,
+      "crc": 1666708991,
+      "mtime": 1796358766404872300
+    },
+    "Fixture/dishwasher.md": {
+      "len": 190,
+      "crc": 2243664158,
+      "mtime": 1796358766405872900
+    },
+    "Fixture/doorbell.md": {
+      "len": 137,
+      "crc": 743149861,
+      "mtime": 1796358766406872400
+    },
+    "Fixture/dryer.md": {
+      "len": 178,
+      "crc": 2225774794,
+      "mtime": 1796358766407873000
+    },
+    "Fixture/entry-lights-fixture.md": {
+      "len": 146,
+      "crc": 3382220610,
+      "mtime": 1796358766408877000
+    },
+    "Fixture/fridge-ice-maker.md": {
+      "len": 150,
+      "crc": 1163266381,
+      "mtime": 1796358766409380900
+    },
+    "Fixture/fridge.md": {
+      "len": 138,
+      "crc": 856773443,
+      "mtime": 1796358766410887000
+    },
+    "Fixture/furnace.md": {
+      "len": 188,
+      "crc": 2703548041,
+      "mtime": 1796358766410887000
+    },
+    "Fixture/garage-door-opener.md": {
+      "len": 155,
+      "crc": 1489532639,
+      "mtime": 1796358766412394600
+    },
+    "Fixture/garage-lights.md": {
+      "len": 147,
+      "crc": 2973384624,
+      "mtime": 1796358766413393000
+    },
+    "Fixture/garage-outlets-wall.md": {
+      "len": 149,
+      "crc": 2697180872,
+      "mtime": 1796358766414393600
+    },
+    "Fixture/garden-tap.md": {
+      "len": 134,
+      "crc": 282486319,
+      "mtime": 1796358766414893000
+    },
+    "Fixture/gas-range.md": {
+      "len": 182,
+      "crc": 3762694721,
+      "mtime": 1796358766415392900
+    },
+    "Fixture/half-bath-fan.md": {
+      "len": 145,
+      "crc": 524093264,
+      "mtime": 1796358766416900300
+    },
+    "Fixture/half-bath-lights.md": {
+      "len": 151,
+      "crc": 1606102120,
+      "mtime": 1796358766417903000
+    },
+    "Fixture/half-bath-sink.md": {
+      "len": 177,
+      "crc": 2975368102,
+      "mtime": 1796358766418906400
+    },
+    "Fixture/half-bath-toilet.md": {
+      "len": 142,
+      "crc": 2942891836,
+      "mtime": 1796358766419908600
+    },
+    "Fixture/hall-lights-upstairs.md": {
+      "len": 159,
+      "crc": 3495408416,
+      "mtime": 1796358766419908600
+    },
+    "Fixture/kettle-outlet.md": {
+      "len": 147,
+      "crc": 3018862691,
+      "mtime": 1796358766421914300
+    },
+    "Fixture/kids-bath-fan.md": {
+      "len": 145,
+      "crc": 3884028617,
+      "mtime": 1796358766422914100
+    },
+    "Fixture/kids-bath-lights.md": {
+      "len": 151,
+      "crc": 3982241670,
+      "mtime": 1796358766423414000
+    },
+    "Fixture/kids-bath-sink.md": {
+      "len": 187,
+      "crc": 946024006,
+      "mtime": 1796358766424415900
+    },
+    "Fixture/kids-bath-toilet.md": {
+      "len": 153,
+      "crc": 947603664,
+      "mtime": 1796358766425414400
+    },
+    "Fixture/kids-bath-tub.md": {
+      "len": 185,
+      "crc": 635640560,
+      "mtime": 1796358766425414400
+    },
+    "Fixture/kitchen-lights.md": {
+      "len": 149,
+      "crc": 2984319469,
+      "mtime": 1796358766426920700
+    },
+    "Fixture/kitchen-outlets-left.md": {
+      "len": 154,
+      "crc": 3116314150,
+      "mtime": 1796358766427923400
+    },
+    "Fixture/kitchen-outlets-right.md": {
+      "len": 155,
+      "crc": 1103796502,
+      "mtime": 1796358766428927000
+    },
+    "Fixture/kitchen-tap.md": {
+      "len": 182,
+      "crc": 196087702,
+      "mtime": 1796358766429426500
+    },
+    "Fixture/laundry-lights.md": {
+      "len": 144,
+      "crc": 676084895,
+      "mtime": 1796358766430469100
+    },
+    "Fixture/living-room-lights.md": {
+      "len": 157,
+      "crc": 1377975767,
+      "mtime": 1796358766431429100
+    },
+    "Fixture/living-room-outlets.md": {
+      "len": 159,
+      "crc": 1261623559,
+      "mtime": 1796358766432432400
+    },
+    "Fixture/main-bath-fan.md": {
+      "len": 145,
+      "crc": 2650609692,
+      "mtime": 1796358766432931800
+    },
+    "Fixture/main-bath-lights.md": {
+      "len": 151,
+      "crc": 1041772077,
+      "mtime": 1796358766434483300
+    },
+    "Fixture/main-bath-shower.md": {
+      "len": 191,
+      "crc": 3402075734,
+      "mtime": 1796358766435444300
+    },
+    "Fixture/main-bath-sink.md": {
+      "len": 193,
+      "crc": 1266926471,
+      "mtime": 1796358766435948800
+    },
+    "Fixture/main-bath-toilet.md": {
+      "len": 153,
+      "crc": 3220477840,
+      "mtime": 1796358766436944900
+    },
+    "Fixture/microwave.md": {
+      "len": 145,
+      "crc": 1994909173,
+      "mtime": 1796358766437944400
+    },
+    "Fixture/outdoor-tap.md": {
+      "len": 129,
+      "crc": 2727320881,
+      "mtime": 1796358766438950900
+    },
+    "Fixture/porch-light.md": {
+      "len": 137,
+      "crc": 326836581,
+      "mtime": 1796358766439457900
+    },
+    "Fixture/primary-bedroom-lights.md": {
+      "len": 169,
+      "crc": 1279973989,
+      "mtime": 1796358766440458600
+    },
+    "Fixture/primary-bedroom-outlets.md": {
+      "len": 171,
+      "crc": 1055848679,
+      "mtime": 1796358766441464300
+    },
+    "Fixture/range-hood.md": {
+      "len": 142,
+      "crc": 1041060058,
+      "mtime": 1796358766441971000
+    },
+    "Fixture/rec-room-lights.md": {
+      "len": 151,
+      "crc": 3780877308,
+      "mtime": 1796358766442971600
+    },
+    "Fixture/rec-room-outlets.md": {
+      "len": 153,
+      "crc": 3548983985,
+      "mtime": 1796358766443471000
+    },
+    "Fixture/rec-room-tv.md": {
+      "len": 150,
+      "crc": 846927795,
+      "mtime": 1796358766443971100
+    },
+    "Fixture/smoke-alarm-basement.md": {
+      "len": 151,
+      "crc": 3894958180,
+      "mtime": 1796358766445487800
+    },
+    "Fixture/smoke-alarm-ground.md": {
+      "len": 142,
+      "crc": 828255708,
+      "mtime": 1796358766445987600
+    },
+    "Fixture/smoke-alarm-upstairs.md": {
+      "len": 150,
+      "crc": 2899847516,
+      "mtime": 1796358766446994600
+    },
+    "Fixture/sump-pump.md": {
+      "len": 144,
+      "crc": 107552219,
+      "mtime": 1796358766447502200
+    },
+    "Fixture/tool-charger.md": {
+      "len": 142,
+      "crc": 955643894,
+      "mtime": 1796358766449065400
+    },
+    "Fixture/towel-warmer.md": {
+      "len": 150,
+      "crc": 1894737140,
+      "mtime": 1796358766449546200
+    },
+    "Fixture/utility-lights.md": {
+      "len": 151,
+      "crc": 1636700030,
+      "mtime": 1796358766450016000
+    },
+    "Fixture/utility-sink.md": {
+      "len": 178,
+      "crc": 81121607,
+      "mtime": 1796358766451531800
+    },
+    "Fixture/washer.md": {
+      "len": 228,
+      "crc": 1518282808,
+      "mtime": 1796358766452531200
+    },
+    "Fixture/water-heater.md": {
+      "len": 193,
+      "crc": 4205678144,
+      "mtime": 1796358766453551100
+    },
+    "Fixture/workshop-lights.md": {
+      "len": 148,
+      "crc": 3337756416,
+      "mtime": 1796358766454529100
+    },
+    "Fixture/workshop-outlets.md": {
+      "len": 150,
+      "crc": 2121614133,
+      "mtime": 1796358766455028800
+    },
+    "Panel/garage-panel.md": {
+      "len": 116,
+      "crc": 4256933276,
+      "mtime": 1796358766456029700
+    },
+    "Panel/main-panel.md": {
+      "len": 69,
+      "crc": 2060819149,
+      "mtime": 1796358766458031400
+    },
+    "Picture/basement-circuit-card.md": {
+      "len": 128,
+      "crc": 1061215812,
+      "mtime": 1796358766459037200
+    },
+    "Picture/bedroom-three-circuit-card.md": {
+      "len": 143,
+      "crc": 1892428061,
+      "mtime": 1796358766460084500
+    },
+    "Picture/bedroom-two-circuit-card.md": {
+      "len": 137,
+      "crc": 2216084944,
+      "mtime": 1796358766461091800
+    },
+    "Picture/car-charger-card.md": {
+      "len": 113,
+      "crc": 1290587047,
+      "mtime": 1796358766461590600
+    },
+    "Picture/dining-room-circuit-card.md": {
+      "len": 137,
+      "crc": 535181000,
+      "mtime": 1796358766463103500
+    },
+    "Picture/dishwasher-circuit-card.md": {
+      "len": 134,
+      "crc": 2202021434,
+      "mtime": 1796358766463103500
+    },
+    "Picture/dryer-circuit-card.md": {
+      "len": 119,
+      "crc": 1893343241,
+      "mtime": 1796358766464108300
+    },
+    "Picture/dryer-gas-cock-card.md": {
+      "len": 120,
+      "crc": 3986310366,
+      "mtime": 1796358766465636400
+    },
+    "Picture/entry-lights-card.md": {
+      "len": 116,
+      "crc": 4221899495,
+      "mtime": 1796358766466139200
+    },
+    "Picture/freezer-circuit-card.md": {
+      "len": 125,
+      "crc": 2926837885,
+      "mtime": 1796358766467143900
+    },
+    "Picture/fridge-circuit-card.md": {
+      "len": 122,
+      "crc": 2642685913,
+      "mtime": 1796358766468151400
+    },
+    "Picture/furnace-circuit-card.md": {
+      "len": 125,
+      "crc": 1984263748,
+      "mtime": 1796358766469155600
+    },
+    "Picture/furnace-gas-cock-card.md": {
+      "len": 126,
+      "crc": 3877193330,
+      "mtime": 1796358766470163800
+    },
+    "Picture/garage-door-circuit-card.md": {
+      "len": 137,
+      "crc": 1869808589,
+      "mtime": 1796358766470660600
+    },
+    "Picture/garage-outlets-card.md": {
+      "len": 122,
+      "crc": 3087433573,
+      "mtime": 1796358766471660100
+    },
+    "Picture/garage-subpanel-feed-card.md": {
+      "len": 140,
+      "crc": 3557038171,
+      "mtime": 1796358766472660500
+    },
+    "Picture/gas-main-card.md": {
+      "len": 102,
+      "crc": 387596670,
+      "mtime": 1796358766473162800
+    },
+    "Picture/half-bath-circuit-card.md": {
+      "len": 131,
+      "crc": 1320889328,
+      "mtime": 1796358766474170600
+    },
+    "Picture/heater-breaker-card.md": {
+      "len": 122,
+      "crc": 395672280,
+      "mtime": 1796358766475176600
+    },
+    "Picture/heater-cold-in-card.md": {
+      "len": 120,
+      "crc": 3709410633,
+      "mtime": 1796358766476178500
+    },
+    "Picture/hot-main-out-card.md": {
+      "len": 114,
+      "crc": 3179708464,
+      "mtime": 1796358766476178500
+    },
+    "Picture/kids-bath-circuit-card.md": {
+      "len": 131,
+      "crc": 1407115128,
+      "mtime": 1796358766478190900
+    },
+    "Picture/kids-bath-toilet-stop-card.md": {
+      "len": 141,
+      "crc": 4029603207,
+      "mtime": 1796358766479194900
+    },
+    "Picture/kitchen-cold-stop-card.md": {
+      "len": 129,
+      "crc": 3681269831,
+      "mtime": 1796358766480201000
+    },
+    "Picture/kitchen-counter-1-card.md": {
+      "len": 131,
+      "crc": 4072521615,
+      "mtime": 1796358766480699700
+    },
+    "Picture/kitchen-counter-2-card.md": {
+      "len": 131,
+      "crc": 1225612318,
+      "mtime": 1796358766482207000
+    },
+    "Picture/kitchen-hot-stop-card.md": {
+      "len": 126,
+      "crc": 3442720977,
+      "mtime": 1796358766483209700
+    },
+    "Picture/laundry-cold-stop-card.md": {
+      "len": 129,
+      "crc": 3131404690,
+      "mtime": 1796358766484212700
+    },
+    "Picture/laundry-hot-stop-card.md": {
+      "len": 126,
+      "crc": 950575158,
+      "mtime": 1796358766484712700
+    },
+    "Picture/living-room-circuit-card.md": {
+      "len": 137,
+      "crc": 157463862,
+      "mtime": 1796358766485715100
+    },
+    "Picture/main-bath-circuit-card.md": {
+      "len": 131,
+      "crc": 3293838217,
+      "mtime": 1796358766486717900
+    },
+    "Picture/main-bath-hot-stop-card.md": {
+      "len": 132,
+      "crc": 3169088739,
+      "mtime": 1796358766487217800
+    },
+    "Picture/main-bath-toilet-stop-card.md": {
+      "len": 141,
+      "crc": 219273683,
+      "mtime": 1796358766488218000
+    },
+    "Picture/main-breaker-card.md": {
+      "len": 116,
+      "crc": 1064530210,
+      "mtime": 1796358766488218000
+    },
+    "Picture/microwave-circuit-card.md": {
+      "len": 131,
+      "crc": 167998515,
+      "mtime": 1796358766489723500
+    },
+    "Picture/old-garden-valve-card.md": {
+      "len": 126,
+      "crc": 3394655185,
+      "mtime": 1796358766490723700
+    },
+    "Picture/primary-bedroom-circuit-card.md": {
+      "len": 149,
+      "crc": 1958982430,
+      "mtime": 1796358766491727500
+    },
+    "Picture/range-circuit-card.md": {
+      "len": 119,
+      "crc": 2087417596,
+      "mtime": 1796358766492232900
+    },
+    "Picture/range-gas-cock-card.md": {
+      "len": 120,
+      "crc": 487560318,
+      "mtime": 1796358766493236000
+    },
+    "Picture/smoke-alarms-card.md": {
+      "len": 116,
+      "crc": 2592818661,
+      "mtime": 1796358766493236000
+    },
+    "Picture/sump-pump-circuit-card.md": {
+      "len": 131,
+      "crc": 2751454029,
+      "mtime": 1796358766494753500
+    },
+    "Picture/upstairs-cold-branch-card.md": {
+      "len": 138,
+      "crc": 1575438502,
+      "mtime": 1796358766495257800
+    },
+    "Picture/washer-circuit-card.md": {
+      "len": 122,
+      "crc": 999110290,
+      "mtime": 1796358766496254200
+    },
+    "Picture/water-main-card.md": {
+      "len": 108,
+      "crc": 87833055,
+      "mtime": 1796358766497253500
+    },
+    "Room/attic.md": {
+      "len": 44,
+      "crc": 2227472632,
+      "mtime": 1796358766498256200
+    },
+    "Room/bedroom-three.md": {
+      "len": 52,
+      "crc": 2199166966,
+      "mtime": 1796358766499262300
+    },
+    "Room/bedroom-two.md": {
+      "len": 50,
+      "crc": 1533952795,
+      "mtime": 1796358766499262300
+    },
+    "Room/dining-room.md": {
+      "len": 51,
+      "crc": 1413505608,
+      "mtime": 1796358766500307000
+    },
+    "Room/entry.md": {
+      "len": 45,
+      "crc": 2103758139,
+      "mtime": 1796358766501311700
+    },
+    "Room/garage.md": {
+      "len": 46,
+      "crc": 3431939353,
+      "mtime": 1796358766502311300
+    },
+    "Room/half-bath.md": {
+      "len": 49,
+      "crc": 1443986334,
+      "mtime": 1796358766502813700
+    },
+    "Room/kids-bath.md": {
+      "len": 48,
+      "crc": 4223563396,
+      "mtime": 1796358766504829100
+    },
+    "Room/kitchen.md": {
+      "len": 47,
+      "crc": 691063802,
+      "mtime": 1796358766505701600
+    },
+    "Room/laundry.md": {
+      "len": 49,
+      "crc": 3808200062,
+      "mtime": 1796358766505701600
+    },
+    "Room/living-room.md": {
+      "len": 51,
+      "crc": 1924718429,
+      "mtime": 1796358766507212000
+    },
+    "Room/main-bath.md": {
+      "len": 48,
+      "crc": 2729600637,
+      "mtime": 1796358766507712400
+    },
+    "Room/primary-bedroom.md": {
+      "len": 54,
+      "crc": 3604563803,
+      "mtime": 1796358766509222100
+    },
+    "Room/rec-room.md": {
+      "len": 50,
+      "crc": 2065583477,
+      "mtime": 1796358766509726500
+    },
+    "Room/utility-room.md": {
+      "len": 54,
+      "crc": 1838497020,
+      "mtime": 1796358766509726500
+    },
+    "Room/workshop.md": {
+      "len": 50,
+      "crc": 3526129396,
+      "mtime": 1796358766511240500
+    },
+    "Room/yard.md": {
+      "len": 45,
+      "crc": 2263846872,
+      "mtime": 1796358766512241400
+    },
+    "Service/furnace-service-2026.md": {
+      "len": 155,
+      "crc": 3994331107,
+      "mtime": 1796358766512741100
+    },
+    "Service/heater-flush-2026.md": {
+      "len": 151,
+      "crc": 1369268812,
+      "mtime": 1796358766513748100
+    },
+    "Service/panel-check-2025.md": {
+      "len": 179,
+      "crc": 3533887729,
+      "mtime": 1796358766514763100
+    },
+    "Service/sump-test-2026.md": {
+      "len": 155,
+      "crc": 3526216110,
+      "mtime": 1796358766516324800
+    },
+    "Valve/dryer-gas-cock.md": {
+      "len": 127,
+      "crc": 3594888696,
+      "mtime": 1796358766517322100
+    },
+    "Valve/furnace-gas-cock.md": {
+      "len": 134,
+      "crc": 1531971368,
+      "mtime": 1796358766517821700
+    },
+    "Valve/gas-main.md": {
+      "len": 90,
+      "crc": 514188037,
+      "mtime": 1796358766518828600
+    },
+    "Valve/heater-cold-in.md": {
+      "len": 138,
+      "crc": 879463172,
+      "mtime": 1796358766519871600
+    },
+    "Valve/hot-main-out.md": {
+      "len": 136,
+      "crc": 1043564336,
+      "mtime": 1796358766520380600
+    },
+    "Valve/kids-bath-toilet-stop.md": {
+      "len": 152,
+      "crc": 323556570,
+      "mtime": 1796358766522393300
+    },
+    "Valve/kitchen-cold-stop.md": {
+      "len": 136,
+      "crc": 4228720861,
+      "mtime": 1796358766522895900
+    },
+    "Valve/kitchen-hot-stop.md": {
+      "len": 133,
+      "crc": 3897214900,
+      "mtime": 1796358766523893000
+    },
+    "Valve/laundry-cold-stop.md": {
+      "len": 136,
+      "crc": 1553277181,
+      "mtime": 1796358766524392100
+    },
+    "Valve/laundry-hot-stop.md": {
+      "len": 133,
+      "crc": 3391968590,
+      "mtime": 1796358766525398100
+    },
+    "Valve/main-bath-hot-stop.md": {
+      "len": 137,
+      "crc": 3456122413,
+      "mtime": 1796358766525904200
+    },
+    "Valve/main-bath-toilet-stop.md": {
+      "len": 152,
+      "crc": 758295322,
+      "mtime": 1796358766527414800
+    },
+    "Valve/old-garden-valve.md": {
+      "len": 132,
+      "crc": 4155729964,
+      "mtime": 1796358766527915700
+    },
+    "Valve/range-gas-cock.md": {
+      "len": 127,
+      "crc": 1663812606,
+      "mtime": 1796358766528919900
+    },
+    "Valve/upstairs-cold-branch.md": {
+      "len": 144,
+      "crc": 2620322915,
+      "mtime": 1796358766529966200
+    },
+    "Valve/water-main.md": {
+      "len": 94,
+      "crc": 2264617461,
+      "mtime": 1796358766530970300
+    }
+  },
+  "node_ids": {
+    "Breaker/basement-circuit": 47,
+    "Breaker/bedroom-three-circuit": 57,
+    "Breaker/bedroom-two-circuit": 56,
+    "Breaker/car-charger": 62,
+    "Breaker/dining-room-circuit": 50,
+    "Breaker/dishwasher-circuit": 40,
+    "Breaker/dryer-circuit": 46,
+    "Breaker/entry-lights": 51,
+    "Breaker/freezer-circuit": 48,
+    "Breaker/fridge-circuit": 39,
+    "Breaker/furnace-circuit": 44,
+    "Breaker/garage-door-circuit": 60,
+    "Breaker/garage-outlets": 61,
+    "Breaker/garage-subpanel-feed": 59,
+    "Breaker/half-bath-circuit": 52,
+    "Breaker/heater-breaker": 43,
+    "Breaker/kids-bath-circuit": 54,
+    "Breaker/kitchen-counter-1": 37,
+    "Breaker/kitchen-counter-2": 38,
+    "Breaker/living-room-circuit": 49,
+    "Breaker/main-bath-circuit": 53,
+    "Breaker/main-breaker": 36,
+    "Breaker/microwave-circuit": 42,
+    "Breaker/primary-bedroom-circuit": 55,
+    "Breaker/range-circuit": 41,
+    "Breaker/smoke-alarms": 58,
+    "Breaker/sump-pump-circuit": 63,
+    "Breaker/washer-circuit": 45,
+    "Fixture/attic-fan": 128,
+    "Fixture/bedroom-three-lights": 122,
+    "Fixture/bedroom-three-outlets": 123,
+    "Fixture/bedroom-two-lights": 120,
+    "Fixture/bedroom-two-outlets": 121,
+    "Fixture/car-charger-plug": 104,
+    "Fixture/chest-freezer": 74,
+    "Fixture/dining-room-lights": 91,
+    "Fixture/dining-room-outlets": 92,
+    "Fixture/dishwasher": 80,
+    "Fixture/doorbell": 99,
+    "Fixture/dryer": 70,
+    "Fixture/entry-lights-fixture": 97,
+    "Fixture/fridge": 81,
+    "Fixture/fridge-ice-maker": 79,
+    "Fixture/furnace": 65,
+    "Fixture/garage-door-opener": 100,
+    "Fixture/garage-lights": 101,
+    "Fixture/garage-outlets-wall": 102,
+    "Fixture/garden-tap": 106,
+    "Fixture/gas-range": 82,
+    "Fixture/half-bath-fan": 95,
+    "Fixture/half-bath-lights": 96,
+    "Fixture/half-bath-sink": 93,
+    "Fixture/half-bath-toilet": 94,
+    "Fixture/hall-lights-upstairs": 124,
+    "Fixture/kettle-outlet": 85,
+    "Fixture/kids-bath-fan": 116,
+    "Fixture/kids-bath-lights": 117,
+    "Fixture/kids-bath-sink": 113,
+    "Fixture/kids-bath-toilet": 115,
+    "Fixture/kids-bath-tub": 114,
+    "Fixture/kitchen-lights": 87,
+    "Fixture/kitchen-outlets-left": 84,
+    "Fixture/kitchen-outlets-right": 86,
+    "Fixture/kitchen-tap": 78,
+    "Fixture/laundry-lights": 71,
+    "Fixture/living-room-lights": 89,
+    "Fixture/living-room-outlets": 90,
+    "Fixture/main-bath-fan": 110,
+    "Fixture/main-bath-lights": 111,
+    "Fixture/main-bath-shower": 108,
+    "Fixture/main-bath-sink": 107,
+    "Fixture/main-bath-toilet": 109,
+    "Fixture/microwave": 83,
+    "Fixture/outdoor-tap": 105,
+    "Fixture/porch-light": 98,
+    "Fixture/primary-bedroom-lights": 118,
+    "Fixture/primary-bedroom-outlets": 119,
+    "Fixture/range-hood": 88,
+    "Fixture/rec-room-lights": 75,
+    "Fixture/rec-room-outlets": 76,
+    "Fixture/rec-room-tv": 77,
+    "Fixture/smoke-alarm-basement": 127,
+    "Fixture/smoke-alarm-ground": 126,
+    "Fixture/smoke-alarm-upstairs": 125,
+    "Fixture/sump-pump": 67,
+    "Fixture/tool-charger": 103,
+    "Fixture/towel-warmer": 112,
+    "Fixture/utility-lights": 68,
+    "Fixture/utility-sink": 66,
+    "Fixture/washer": 69,
+    "Fixture/water-heater": 64,
+    "Fixture/workshop-lights": 72,
+    "Fixture/workshop-outlets": 73,
+    "Panel/garage-panel": 19,
+    "Panel/main-panel": 18,
+    "Picture/basement-circuit-card": 156,
+    "Picture/bedroom-three-circuit-card": 166,
+    "Picture/bedroom-two-circuit-card": 165,
+    "Picture/car-charger-card": 171,
+    "Picture/dining-room-circuit-card": 159,
+    "Picture/dishwasher-circuit-card": 149,
+    "Picture/dryer-circuit-card": 155,
+    "Picture/dryer-gas-cock-card": 144,
+    "Picture/entry-lights-card": 160,
+    "Picture/freezer-circuit-card": 157,
+    "Picture/fridge-circuit-card": 148,
+    "Picture/furnace-circuit-card": 153,
+    "Picture/furnace-gas-cock-card": 143,
+    "Picture/garage-door-circuit-card": 169,
+    "Picture/garage-outlets-card": 170,
+    "Picture/garage-subpanel-feed-card": 168,
+    "Picture/gas-main-card": 141,
+    "Picture/half-bath-circuit-card": 161,
+    "Picture/heater-breaker-card": 152,
+    "Picture/heater-cold-in-card": 130,
+    "Picture/hot-main-out-card": 137,
+    "Picture/kids-bath-circuit-card": 163,
+    "Picture/kids-bath-toilet-stop-card": 135,
+    "Picture/kitchen-cold-stop-card": 132,
+    "Picture/kitchen-counter-1-card": 146,
+    "Picture/kitchen-counter-2-card": 147,
+    "Picture/kitchen-hot-stop-card": 138,
+    "Picture/laundry-cold-stop-card": 133,
+    "Picture/laundry-hot-stop-card": 139,
+    "Picture/living-room-circuit-card": 158,
+    "Picture/main-bath-circuit-card": 162,
+    "Picture/main-bath-hot-stop-card": 140,
+    "Picture/main-bath-toilet-stop-card": 134,
+    "Picture/main-breaker-card": 145,
+    "Picture/microwave-circuit-card": 151,
+    "Picture/old-garden-valve-card": 136,
+    "Picture/primary-bedroom-circuit-card": 164,
+    "Picture/range-circuit-card": 150,
+    "Picture/range-gas-cock-card": 142,
+    "Picture/smoke-alarms-card": 167,
+    "Picture/sump-pump-circuit-card": 172,
+    "Picture/upstairs-cold-branch-card": 131,
+    "Picture/washer-circuit-card": 154,
+    "Picture/water-main-card": 129,
+    "Room/attic": 17,
+    "Room/bedroom-three": 16,
+    "Room/bedroom-two": 15,
+    "Room/dining-room": 7,
+    "Room/entry": 9,
+    "Room/garage": 10,
+    "Room/half-bath": 8,
+    "Room/kids-bath": 13,
+    "Room/kitchen": 5,
+    "Room/laundry": 2,
+    "Room/living-room": 6,
+    "Room/main-bath": 12,
+    "Room/primary-bedroom": 14,
+    "Room/rec-room": 4,
+    "Room/utility-room": 1,
+    "Room/workshop": 3,
+    "Room/yard": 11,
+    "Service/furnace-service-2026": 176,
+    "Service/heater-flush-2026": 173,
+    "Service/panel-check-2025": 175,
+    "Service/sump-test-2026": 174,
+    "Valve/dryer-gas-cock": 35,
+    "Valve/furnace-gas-cock": 34,
+    "Valve/gas-main": 32,
+    "Valve/heater-cold-in": 21,
+    "Valve/hot-main-out": 28,
+    "Valve/kids-bath-toilet-stop": 26,
+    "Valve/kitchen-cold-stop": 23,
+    "Valve/kitchen-hot-stop": 29,
+    "Valve/laundry-cold-stop": 24,
+    "Valve/laundry-hot-stop": 30,
+    "Valve/main-bath-hot-stop": 31,
+    "Valve/main-bath-toilet-stop": 25,
+    "Valve/old-garden-valve": 27,
+    "Valve/range-gas-cock": 33,
+    "Valve/upstairs-cold-branch": 22,
+    "Valve/water-main": 20
+  },
+  "rel_ids": {
+    "Breaker/basement-circuit\u0001IN\u0001Room/utility-room\u0001{}": 55,
+    "Breaker/basement-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 54,
+    "Breaker/basement-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 98,
+    "Breaker/bedroom-three-circuit\u0001IN\u0001Room/utility-room\u0001{}": 75,
+    "Breaker/bedroom-three-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 74,
+    "Breaker/bedroom-three-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 108,
+    "Breaker/bedroom-two-circuit\u0001IN\u0001Room/utility-room\u0001{}": 73,
+    "Breaker/bedroom-two-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 72,
+    "Breaker/bedroom-two-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 107,
+    "Breaker/car-charger\u0001IN\u0001Room/garage\u0001{}": 85,
+    "Breaker/car-charger\u0001IN_PANEL\u0001Panel/garage-panel\u0001{}": 84,
+    "Breaker/car-charger\u0001POWER_FROM\u0001Panel/garage-panel\u0001{}": 113,
+    "Breaker/dining-room-circuit\u0001IN\u0001Room/utility-room\u0001{}": 61,
+    "Breaker/dining-room-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 60,
+    "Breaker/dining-room-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 101,
+    "Breaker/dishwasher-circuit\u0001IN\u0001Room/utility-room\u0001{}": 41,
+    "Breaker/dishwasher-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 40,
+    "Breaker/dishwasher-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 91,
+    "Breaker/dryer-circuit\u0001IN\u0001Room/utility-room\u0001{}": 53,
+    "Breaker/dryer-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 52,
+    "Breaker/dryer-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 97,
+    "Breaker/entry-lights\u0001IN\u0001Room/utility-room\u0001{}": 63,
+    "Breaker/entry-lights\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 62,
+    "Breaker/entry-lights\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 102,
+    "Breaker/freezer-circuit\u0001IN\u0001Room/utility-room\u0001{}": 57,
+    "Breaker/freezer-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 56,
+    "Breaker/freezer-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 99,
+    "Breaker/fridge-circuit\u0001IN\u0001Room/utility-room\u0001{}": 39,
+    "Breaker/fridge-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 38,
+    "Breaker/fridge-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 90,
+    "Breaker/furnace-circuit\u0001IN\u0001Room/utility-room\u0001{}": 49,
+    "Breaker/furnace-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 48,
+    "Breaker/furnace-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 95,
+    "Breaker/garage-door-circuit\u0001IN\u0001Room/garage\u0001{}": 81,
+    "Breaker/garage-door-circuit\u0001IN_PANEL\u0001Panel/garage-panel\u0001{}": 80,
+    "Breaker/garage-door-circuit\u0001POWER_FROM\u0001Panel/garage-panel\u0001{}": 111,
+    "Breaker/garage-outlets\u0001IN\u0001Room/garage\u0001{}": 83,
+    "Breaker/garage-outlets\u0001IN_PANEL\u0001Panel/garage-panel\u0001{}": 82,
+    "Breaker/garage-outlets\u0001POWER_FROM\u0001Panel/garage-panel\u0001{}": 112,
+    "Breaker/garage-subpanel-feed\u0001IN\u0001Room/utility-room\u0001{}": 79,
+    "Breaker/garage-subpanel-feed\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 78,
+    "Breaker/garage-subpanel-feed\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 110,
+    "Breaker/half-bath-circuit\u0001IN\u0001Room/utility-room\u0001{}": 65,
+    "Breaker/half-bath-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 64,
+    "Breaker/half-bath-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 103,
+    "Breaker/heater-breaker\u0001IN\u0001Room/utility-room\u0001{}": 47,
+    "Breaker/heater-breaker\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 46,
+    "Breaker/heater-breaker\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 94,
+    "Breaker/kids-bath-circuit\u0001IN\u0001Room/utility-room\u0001{}": 69,
+    "Breaker/kids-bath-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 68,
+    "Breaker/kids-bath-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 105,
+    "Breaker/kitchen-counter-1\u0001IN\u0001Room/utility-room\u0001{}": 35,
+    "Breaker/kitchen-counter-1\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 34,
+    "Breaker/kitchen-counter-1\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 88,
+    "Breaker/kitchen-counter-2\u0001IN\u0001Room/utility-room\u0001{}": 37,
+    "Breaker/kitchen-counter-2\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 36,
+    "Breaker/kitchen-counter-2\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 89,
+    "Breaker/living-room-circuit\u0001IN\u0001Room/utility-room\u0001{}": 59,
+    "Breaker/living-room-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 58,
+    "Breaker/living-room-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 100,
+    "Breaker/main-bath-circuit\u0001IN\u0001Room/utility-room\u0001{}": 67,
+    "Breaker/main-bath-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 66,
+    "Breaker/main-bath-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 104,
+    "Breaker/main-breaker\u0001IN\u0001Room/utility-room\u0001{}": 33,
+    "Breaker/main-breaker\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 32,
+    "Breaker/microwave-circuit\u0001IN\u0001Room/utility-room\u0001{}": 45,
+    "Breaker/microwave-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 44,
+    "Breaker/microwave-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 93,
+    "Breaker/primary-bedroom-circuit\u0001IN\u0001Room/utility-room\u0001{}": 71,
+    "Breaker/primary-bedroom-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 70,
+    "Breaker/primary-bedroom-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 106,
+    "Breaker/range-circuit\u0001IN\u0001Room/utility-room\u0001{}": 43,
+    "Breaker/range-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 42,
+    "Breaker/range-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 92,
+    "Breaker/smoke-alarms\u0001IN\u0001Room/utility-room\u0001{}": 77,
+    "Breaker/smoke-alarms\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 76,
+    "Breaker/smoke-alarms\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 109,
+    "Breaker/sump-pump-circuit\u0001IN\u0001Room/utility-room\u0001{}": 87,
+    "Breaker/sump-pump-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 86,
+    "Breaker/sump-pump-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 114,
+    "Breaker/washer-circuit\u0001IN\u0001Room/utility-room\u0001{}": 51,
+    "Breaker/washer-circuit\u0001IN_PANEL\u0001Panel/main-panel\u0001{}": 50,
+    "Breaker/washer-circuit\u0001POWER_FROM\u0001Breaker/main-breaker\u0001{}": 96,
+    "Fixture/attic-fan\u0001IN\u0001Room/attic\u0001{}": 180,
+    "Fixture/attic-fan\u0001POWER_FROM\u0001Breaker/bedroom-three-circuit\u0001{}": 259,
+    "Fixture/bedroom-three-lights\u0001IN\u0001Room/bedroom-three\u0001{}": 174,
+    "Fixture/bedroom-three-lights\u0001POWER_FROM\u0001Breaker/bedroom-three-circuit\u0001{}": 253,
+    "Fixture/bedroom-three-outlets\u0001IN\u0001Room/bedroom-three\u0001{}": 175,
+    "Fixture/bedroom-three-outlets\u0001POWER_FROM\u0001Breaker/bedroom-three-circuit\u0001{}": 254,
+    "Fixture/bedroom-two-lights\u0001IN\u0001Room/bedroom-two\u0001{}": 172,
+    "Fixture/bedroom-two-lights\u0001POWER_FROM\u0001Breaker/bedroom-two-circuit\u0001{}": 251,
+    "Fixture/bedroom-two-outlets\u0001IN\u0001Room/bedroom-two\u0001{}": 173,
+    "Fixture/bedroom-two-outlets\u0001POWER_FROM\u0001Breaker/bedroom-two-circuit\u0001{}": 252,
+    "Fixture/car-charger-plug\u0001IN\u0001Room/garage\u0001{}": 156,
+    "Fixture/car-charger-plug\u0001POWER_FROM\u0001Breaker/car-charger\u0001{}": 231,
+    "Fixture/chest-freezer\u0001IN\u0001Room/workshop\u0001{}": 126,
+    "Fixture/chest-freezer\u0001POWER_FROM\u0001Breaker/freezer-circuit\u0001{}": 197,
+    "Fixture/dining-room-lights\u0001IN\u0001Room/dining-room\u0001{}": 143,
+    "Fixture/dining-room-lights\u0001POWER_FROM\u0001Breaker/dining-room-circuit\u0001{}": 217,
+    "Fixture/dining-room-outlets\u0001IN\u0001Room/dining-room\u0001{}": 144,
+    "Fixture/dining-room-outlets\u0001POWER_FROM\u0001Breaker/dining-room-circuit\u0001{}": 218,
+    "Fixture/dishwasher\u0001HOT_FROM\u0001Valve/kitchen-hot-stop\u0001{}": 204,
+    "Fixture/dishwasher\u0001IN\u0001Room/kitchen\u0001{}": 132,
+    "Fixture/dishwasher\u0001POWER_FROM\u0001Breaker/dishwasher-circuit\u0001{}": 205,
+    "Fixture/doorbell\u0001IN\u0001Room/entry\u0001{}": 151,
+    "Fixture/doorbell\u0001POWER_FROM\u0001Breaker/entry-lights\u0001{}": 226,
+    "Fixture/dryer\u0001GAS_FROM\u0001Valve/dryer-gas-cock\u0001{}": 192,
+    "Fixture/dryer\u0001IN\u0001Room/laundry\u0001{}": 122,
+    "Fixture/dryer\u0001POWER_FROM\u0001Breaker/dryer-circuit\u0001{}": 193,
+    "Fixture/entry-lights-fixture\u0001IN\u0001Room/entry\u0001{}": 149,
+    "Fixture/entry-lights-fixture\u0001POWER_FROM\u0001Breaker/entry-lights\u0001{}": 224,
+    "Fixture/fridge\u0001IN\u0001Room/kitchen\u0001{}": 133,
+    "Fixture/fridge\u0001POWER_FROM\u0001Breaker/fridge-circuit\u0001{}": 206,
+    "Fixture/fridge-ice-maker\u0001IN\u0001Room/kitchen\u0001{}": 131,
+    "Fixture/fridge-ice-maker\u0001WATER_FROM\u0001Valve/kitchen-cold-stop\u0001{}": 203,
+    "Fixture/furnace\u0001GAS_FROM\u0001Valve/furnace-gas-cock\u0001{}": 183,
+    "Fixture/furnace\u0001IN\u0001Room/utility-room\u0001{}": 117,
+    "Fixture/furnace\u0001POWER_FROM\u0001Breaker/furnace-circuit\u0001{}": 184,
+    "Fixture/garage-door-opener\u0001IN\u0001Room/garage\u0001{}": 152,
+    "Fixture/garage-door-opener\u0001POWER_FROM\u0001Breaker/garage-door-circuit\u0001{}": 227,
+    "Fixture/garage-lights\u0001IN\u0001Room/garage\u0001{}": 153,
+    "Fixture/garage-lights\u0001POWER_FROM\u0001Breaker/garage-door-circuit\u0001{}": 228,
+    "Fixture/garage-outlets-wall\u0001IN\u0001Room/garage\u0001{}": 154,
+    "Fixture/garage-outlets-wall\u0001POWER_FROM\u0001Breaker/garage-outlets\u0001{}": 229,
+    "Fixture/garden-tap\u0001IN\u0001Room/yard\u0001{}": 158,
+    "Fixture/garden-tap\u0001WATER_FROM\u0001Valve/old-garden-valve\u0001{}": 233,
+    "Fixture/gas-range\u0001GAS_FROM\u0001Valve/range-gas-cock\u0001{}": 207,
+    "Fixture/gas-range\u0001IN\u0001Room/kitchen\u0001{}": 134,
+    "Fixture/gas-range\u0001POWER_FROM\u0001Breaker/range-circuit\u0001{}": 208,
+    "Fixture/half-bath-fan\u0001IN\u0001Room/half-bath\u0001{}": 147,
+    "Fixture/half-bath-fan\u0001POWER_FROM\u0001Breaker/half-bath-circuit\u0001{}": 222,
+    "Fixture/half-bath-lights\u0001IN\u0001Room/half-bath\u0001{}": 148,
+    "Fixture/half-bath-lights\u0001POWER_FROM\u0001Breaker/half-bath-circuit\u0001{}": 223,
+    "Fixture/half-bath-sink\u0001HOT_FROM\u0001Valve/hot-main-out\u0001{}": 220,
+    "Fixture/half-bath-sink\u0001IN\u0001Room/half-bath\u0001{}": 145,
+    "Fixture/half-bath-sink\u0001WATER_FROM\u0001Valve/water-main\u0001{}": 219,
+    "Fixture/half-bath-toilet\u0001IN\u0001Room/half-bath\u0001{}": 146,
+    "Fixture/half-bath-toilet\u0001WATER_FROM\u0001Valve/water-main\u0001{}": 221,
+    "Fixture/hall-lights-upstairs\u0001IN\u0001Room/bedroom-two\u0001{}": 176,
+    "Fixture/hall-lights-upstairs\u0001POWER_FROM\u0001Breaker/bedroom-two-circuit\u0001{}": 255,
+    "Fixture/kettle-outlet\u0001IN\u0001Room/kitchen\u0001{}": 137,
+    "Fixture/kettle-outlet\u0001POWER_FROM\u0001Breaker/kitchen-counter-1\u0001{}": 211,
+    "Fixture/kids-bath-fan\u0001IN\u0001Room/kids-bath\u0001{}": 168,
+    "Fixture/kids-bath-fan\u0001POWER_FROM\u0001Breaker/kids-bath-circuit\u0001{}": 247,
+    "Fixture/kids-bath-lights\u0001IN\u0001Room/kids-bath\u0001{}": 169,
+    "Fixture/kids-bath-lights\u0001POWER_FROM\u0001Breaker/kids-bath-circuit\u0001{}": 248,
+    "Fixture/kids-bath-sink\u0001HOT_FROM\u0001Valve/hot-main-out\u0001{}": 243,
+    "Fixture/kids-bath-sink\u0001IN\u0001Room/kids-bath\u0001{}": 165,
+    "Fixture/kids-bath-sink\u0001WATER_FROM\u0001Valve/upstairs-cold-branch\u0001{}": 242,
+    "Fixture/kids-bath-toilet\u0001IN\u0001Room/kids-bath\u0001{}": 167,
+    "Fixture/kids-bath-toilet\u0001WATER_FROM\u0001Valve/kids-bath-toilet-stop\u0001{}": 246,
+    "Fixture/kids-bath-tub\u0001HOT_FROM\u0001Valve/hot-main-out\u0001{}": 245,
+    "Fixture/kids-bath-tub\u0001IN\u0001Room/kids-bath\u0001{}": 166,
+    "Fixture/kids-bath-tub\u0001WATER_FROM\u0001Valve/upstairs-cold-branch\u0001{}": 244,
+    "Fixture/kitchen-lights\u0001IN\u0001Room/kitchen\u0001{}": 139,
+    "Fixture/kitchen-lights\u0001POWER_FROM\u0001Breaker/dining-room-circuit\u0001{}": 213,
+    "Fixture/kitchen-outlets-left\u0001IN\u0001Room/kitchen\u0001{}": 136,
+    "Fixture/kitchen-outlets-left\u0001POWER_FROM\u0001Breaker/kitchen-counter-1\u0001{}": 210,
+    "Fixture/kitchen-outlets-right\u0001IN\u0001Room/kitchen\u0001{}": 138,
+    "Fixture/kitchen-outlets-right\u0001POWER_FROM\u0001Breaker/kitchen-counter-2\u0001{}": 212,
+    "Fixture/kitchen-tap\u0001HOT_FROM\u0001Valve/kitchen-hot-stop\u0001{}": 202,
+    "Fixture/kitchen-tap\u0001IN\u0001Room/kitchen\u0001{}": 130,
+    "Fixture/kitchen-tap\u0001WATER_FROM\u0001Valve/kitchen-cold-stop\u0001{}": 201,
+    "Fixture/laundry-lights\u0001IN\u0001Room/laundry\u0001{}": 123,
+    "Fixture/laundry-lights\u0001POWER_FROM\u0001Breaker/washer-circuit\u0001{}": 194,
+    "Fixture/living-room-lights\u0001IN\u0001Room/living-room\u0001{}": 141,
+    "Fixture/living-room-lights\u0001POWER_FROM\u0001Breaker/living-room-circuit\u0001{}": 215,
+    "Fixture/living-room-outlets\u0001IN\u0001Room/living-room\u0001{}": 142,
+    "Fixture/living-room-outlets\u0001POWER_FROM\u0001Breaker/living-room-circuit\u0001{}": 216,
+    "Fixture/main-bath-fan\u0001IN\u0001Room/main-bath\u0001{}": 162,
+    "Fixture/main-bath-fan\u0001POWER_FROM\u0001Breaker/main-bath-circuit\u0001{}": 239,
+    "Fixture/main-bath-lights\u0001IN\u0001Room/main-bath\u0001{}": 163,
+    "Fixture/main-bath-lights\u0001POWER_FROM\u0001Breaker/main-bath-circuit\u0001{}": 240,
+    "Fixture/main-bath-shower\u0001HOT_FROM\u0001Valve/hot-main-out\u0001{}": 237,
+    "Fixture/main-bath-shower\u0001IN\u0001Room/main-bath\u0001{}": 160,
+    "Fixture/main-bath-shower\u0001WATER_FROM\u0001Valve/upstairs-cold-branch\u0001{}": 236,
+    "Fixture/main-bath-sink\u0001HOT_FROM\u0001Valve/main-bath-hot-stop\u0001{}": 235,
+    "Fixture/main-bath-sink\u0001IN\u0001Room/main-bath\u0001{}": 159,
+    "Fixture/main-bath-sink\u0001WATER_FROM\u0001Valve/upstairs-cold-branch\u0001{}": 234,
+    "Fixture/main-bath-toilet\u0001IN\u0001Room/main-bath\u0001{}": 161,
+    "Fixture/main-bath-toilet\u0001WATER_FROM\u0001Valve/main-bath-toilet-stop\u0001{}": 238,
+    "Fixture/microwave\u0001IN\u0001Room/kitchen\u0001{}": 135,
+    "Fixture/microwave\u0001POWER_FROM\u0001Breaker/microwave-circuit\u0001{}": 209,
+    "Fixture/outdoor-tap\u0001IN\u0001Room/yard\u0001{}": 157,
+    "Fixture/outdoor-tap\u0001WATER_FROM\u0001Valve/water-main\u0001{}": 232,
+    "Fixture/porch-light\u0001IN\u0001Room/entry\u0001{}": 150,
+    "Fixture/porch-light\u0001POWER_FROM\u0001Breaker/entry-lights\u0001{}": 225,
+    "Fixture/primary-bedroom-lights\u0001IN\u0001Room/primary-bedroom\u0001{}": 170,
+    "Fixture/primary-bedroom-lights\u0001POWER_FROM\u0001Breaker/primary-bedroom-circuit\u0001{}": 249,
+    "Fixture/primary-bedroom-outlets\u0001IN\u0001Room/primary-bedroom\u0001{}": 171,
+    "Fixture/primary-bedroom-outlets\u0001POWER_FROM\u0001Breaker/primary-bedroom-circuit\u0001{}": 250,
+    "Fixture/range-hood\u0001IN\u0001Room/kitchen\u0001{}": 140,
+    "Fixture/range-hood\u0001POWER_FROM\u0001Breaker/range-circuit\u0001{}": 214,
+    "Fixture/rec-room-lights\u0001IN\u0001Room/rec-room\u0001{}": 127,
+    "Fixture/rec-room-lights\u0001POWER_FROM\u0001Breaker/living-room-circuit\u0001{}": 198,
+    "Fixture/rec-room-outlets\u0001IN\u0001Room/rec-room\u0001{}": 128,
+    "Fixture/rec-room-outlets\u0001POWER_FROM\u0001Breaker/living-room-circuit\u0001{}": 199,
+    "Fixture/rec-room-tv\u0001IN\u0001Room/rec-room\u0001{}": 129,
+    "Fixture/rec-room-tv\u0001POWER_FROM\u0001Breaker/living-room-circuit\u0001{}": 200,
+    "Fixture/smoke-alarm-basement\u0001IN\u0001Room/utility-room\u0001{}": 179,
+    "Fixture/smoke-alarm-basement\u0001POWER_FROM\u0001Breaker/smoke-alarms\u0001{}": 258,
+    "Fixture/smoke-alarm-ground\u0001IN\u0001Room/entry\u0001{}": 178,
+    "Fixture/smoke-alarm-ground\u0001POWER_FROM\u0001Breaker/smoke-alarms\u0001{}": 257,
+    "Fixture/smoke-alarm-upstairs\u0001IN\u0001Room/bedroom-two\u0001{}": 177,
+    "Fixture/smoke-alarm-upstairs\u0001POWER_FROM\u0001Breaker/smoke-alarms\u0001{}": 256,
+    "Fixture/sump-pump\u0001IN\u0001Room/utility-room\u0001{}": 119,
+    "Fixture/sump-pump\u0001POWER_FROM\u0001Breaker/sump-pump-circuit\u0001{}": 187,
+    "Fixture/tool-charger\u0001IN\u0001Room/garage\u0001{}": 155,
+    "Fixture/tool-charger\u0001POWER_FROM\u0001Breaker/garage-outlets\u0001{}": 230,
+    "Fixture/towel-warmer\u0001IN\u0001Room/main-bath\u0001{}": 164,
+    "Fixture/towel-warmer\u0001POWER_FROM\u0001Breaker/main-bath-circuit\u0001{}": 241,
+    "Fixture/utility-lights\u0001IN\u0001Room/utility-room\u0001{}": 120,
+    "Fixture/utility-lights\u0001POWER_FROM\u0001Breaker/basement-circuit\u0001{}": 188,
+    "Fixture/utility-sink\u0001HOT_FROM\u0001Valve/hot-main-out\u0001{}": 186,
+    "Fixture/utility-sink\u0001IN\u0001Room/utility-room\u0001{}": 118,
+    "Fixture/utility-sink\u0001WATER_FROM\u0001Valve/water-main\u0001{}": 185,
+    "Fixture/washer\u0001HOT_FROM\u0001Valve/laundry-hot-stop\u0001{}": 190,
+    "Fixture/washer\u0001IN\u0001Room/laundry\u0001{}": 121,
+    "Fixture/washer\u0001POWER_FROM\u0001Breaker/washer-circuit\u0001{}": 191,
+    "Fixture/washer\u0001WATER_FROM\u0001Valve/laundry-cold-stop\u0001{}": 189,
+    "Fixture/water-heater\u0001IN\u0001Room/utility-room\u0001{}": 116,
+    "Fixture/water-heater\u0001POWER_FROM\u0001Breaker/heater-breaker\u0001{}": 182,
+    "Fixture/water-heater\u0001WATER_FROM\u0001Valve/heater-cold-in\u0001{}": 181,
+    "Fixture/workshop-lights\u0001IN\u0001Room/workshop\u0001{}": 124,
+    "Fixture/workshop-lights\u0001POWER_FROM\u0001Breaker/basement-circuit\u0001{}": 195,
+    "Fixture/workshop-outlets\u0001IN\u0001Room/workshop\u0001{}": 125,
+    "Fixture/workshop-outlets\u0001POWER_FROM\u0001Breaker/basement-circuit\u0001{}": 196,
+    "Panel/garage-panel\u0001IN\u0001Room/garage\u0001{}": 2,
+    "Panel/garage-panel\u0001POWER_FROM\u0001Breaker/garage-subpanel-feed\u0001{}": 115,
+    "Panel/main-panel\u0001IN\u0001Room/utility-room\u0001{}": 1,
+    "Picture/basement-circuit-card\u0001SHOWS\u0001Breaker/basement-circuit\u0001{}": 288,
+    "Picture/bedroom-three-circuit-card\u0001SHOWS\u0001Breaker/bedroom-three-circuit\u0001{}": 298,
+    "Picture/bedroom-two-circuit-card\u0001SHOWS\u0001Breaker/bedroom-two-circuit\u0001{}": 297,
+    "Picture/car-charger-card\u0001SHOWS\u0001Breaker/car-charger\u0001{}": 303,
+    "Picture/dining-room-circuit-card\u0001SHOWS\u0001Breaker/dining-room-circuit\u0001{}": 291,
+    "Picture/dishwasher-circuit-card\u0001SHOWS\u0001Breaker/dishwasher-circuit\u0001{}": 281,
+    "Picture/dryer-circuit-card\u0001SHOWS\u0001Breaker/dryer-circuit\u0001{}": 287,
+    "Picture/dryer-gas-cock-card\u0001SHOWS\u0001Valve/dryer-gas-cock\u0001{}": 276,
+    "Picture/entry-lights-card\u0001SHOWS\u0001Breaker/entry-lights\u0001{}": 292,
+    "Picture/freezer-circuit-card\u0001SHOWS\u0001Breaker/freezer-circuit\u0001{}": 289,
+    "Picture/fridge-circuit-card\u0001SHOWS\u0001Breaker/fridge-circuit\u0001{}": 280,
+    "Picture/furnace-circuit-card\u0001SHOWS\u0001Breaker/furnace-circuit\u0001{}": 285,
+    "Picture/furnace-gas-cock-card\u0001SHOWS\u0001Valve/furnace-gas-cock\u0001{}": 275,
+    "Picture/garage-door-circuit-card\u0001SHOWS\u0001Breaker/garage-door-circuit\u0001{}": 301,
+    "Picture/garage-outlets-card\u0001SHOWS\u0001Breaker/garage-outlets\u0001{}": 302,
+    "Picture/garage-subpanel-feed-card\u0001SHOWS\u0001Breaker/garage-subpanel-feed\u0001{}": 300,
+    "Picture/gas-main-card\u0001SHOWS\u0001Valve/gas-main\u0001{}": 273,
+    "Picture/half-bath-circuit-card\u0001SHOWS\u0001Breaker/half-bath-circuit\u0001{}": 293,
+    "Picture/heater-breaker-card\u0001SHOWS\u0001Breaker/heater-breaker\u0001{}": 284,
+    "Picture/heater-cold-in-card\u0001SHOWS\u0001Valve/heater-cold-in\u0001{}": 262,
+    "Picture/hot-main-out-card\u0001SHOWS\u0001Valve/hot-main-out\u0001{}": 269,
+    "Picture/kids-bath-circuit-card\u0001SHOWS\u0001Breaker/kids-bath-circuit\u0001{}": 295,
+    "Picture/kids-bath-toilet-stop-card\u0001SHOWS\u0001Valve/kids-bath-toilet-stop\u0001{}": 267,
+    "Picture/kitchen-cold-stop-card\u0001SHOWS\u0001Valve/kitchen-cold-stop\u0001{}": 264,
+    "Picture/kitchen-counter-1-card\u0001SHOWS\u0001Breaker/kitchen-counter-1\u0001{}": 278,
+    "Picture/kitchen-counter-2-card\u0001SHOWS\u0001Breaker/kitchen-counter-2\u0001{}": 279,
+    "Picture/kitchen-hot-stop-card\u0001SHOWS\u0001Valve/kitchen-hot-stop\u0001{}": 270,
+    "Picture/laundry-cold-stop-card\u0001SHOWS\u0001Valve/laundry-cold-stop\u0001{}": 265,
+    "Picture/laundry-hot-stop-card\u0001SHOWS\u0001Valve/laundry-hot-stop\u0001{}": 271,
+    "Picture/living-room-circuit-card\u0001SHOWS\u0001Breaker/living-room-circuit\u0001{}": 290,
+    "Picture/main-bath-circuit-card\u0001SHOWS\u0001Breaker/main-bath-circuit\u0001{}": 294,
+    "Picture/main-bath-hot-stop-card\u0001SHOWS\u0001Valve/main-bath-hot-stop\u0001{}": 272,
+    "Picture/main-bath-toilet-stop-card\u0001SHOWS\u0001Valve/main-bath-toilet-stop\u0001{}": 266,
+    "Picture/main-breaker-card\u0001SHOWS\u0001Breaker/main-breaker\u0001{}": 277,
+    "Picture/microwave-circuit-card\u0001SHOWS\u0001Breaker/microwave-circuit\u0001{}": 283,
+    "Picture/old-garden-valve-card\u0001SHOWS\u0001Valve/old-garden-valve\u0001{}": 268,
+    "Picture/primary-bedroom-circuit-card\u0001SHOWS\u0001Breaker/primary-bedroom-circuit\u0001{}": 296,
+    "Picture/range-circuit-card\u0001SHOWS\u0001Breaker/range-circuit\u0001{}": 282,
+    "Picture/range-gas-cock-card\u0001SHOWS\u0001Valve/range-gas-cock\u0001{}": 274,
+    "Picture/smoke-alarms-card\u0001SHOWS\u0001Breaker/smoke-alarms\u0001{}": 299,
+    "Picture/sump-pump-circuit-card\u0001SHOWS\u0001Breaker/sump-pump-circuit\u0001{}": 304,
+    "Picture/upstairs-cold-branch-card\u0001SHOWS\u0001Valve/upstairs-cold-branch\u0001{}": 263,
+    "Picture/washer-circuit-card\u0001SHOWS\u0001Breaker/washer-circuit\u0001{}": 286,
+    "Picture/water-main-card\u0001SHOWS\u0001Valve/water-main\u0001{}": 261,
+    "Service/furnace-service-2026\u0001ON\u0001Fixture/furnace\u0001{}": 308,
+    "Service/heater-flush-2026\u0001ON\u0001Fixture/water-heater\u0001{}": 305,
+    "Service/panel-check-2025\u0001ON\u0001Panel/main-panel\u0001{}": 307,
+    "Service/sump-test-2026\u0001ON\u0001Fixture/sump-pump\u0001{}": 306,
+    "Valve/dryer-gas-cock\u0001GAS_FROM\u0001Valve/gas-main\u0001{}": 31,
+    "Valve/dryer-gas-cock\u0001IN\u0001Room/laundry\u0001{}": 18,
+    "Valve/furnace-gas-cock\u0001GAS_FROM\u0001Valve/gas-main\u0001{}": 30,
+    "Valve/furnace-gas-cock\u0001IN\u0001Room/utility-room\u0001{}": 17,
+    "Valve/gas-main\u0001IN\u0001Room/utility-room\u0001{}": 15,
+    "Valve/heater-cold-in\u0001IN\u0001Room/utility-room\u0001{}": 4,
+    "Valve/heater-cold-in\u0001WATER_FROM\u0001Valve/water-main\u0001{}": 19,
+    "Valve/hot-main-out\u0001HOT_FROM\u0001Fixture/water-heater\u0001{}": 260,
+    "Valve/hot-main-out\u0001IN\u0001Room/utility-room\u0001{}": 11,
+    "Valve/kids-bath-toilet-stop\u0001IN\u0001Room/kids-bath\u0001{}": 9,
+    "Valve/kids-bath-toilet-stop\u0001WATER_FROM\u0001Valve/upstairs-cold-branch\u0001{}": 24,
+    "Valve/kitchen-cold-stop\u0001IN\u0001Room/kitchen\u0001{}": 6,
+    "Valve/kitchen-cold-stop\u0001WATER_FROM\u0001Valve/water-main\u0001{}": 21,
+    "Valve/kitchen-hot-stop\u0001HOT_FROM\u0001Valve/hot-main-out\u0001{}": 26,
+    "Valve/kitchen-hot-stop\u0001IN\u0001Room/kitchen\u0001{}": 12,
+    "Valve/laundry-cold-stop\u0001IN\u0001Room/laundry\u0001{}": 7,
+    "Valve/laundry-cold-stop\u0001WATER_FROM\u0001Valve/water-main\u0001{}": 22,
+    "Valve/laundry-hot-stop\u0001HOT_FROM\u0001Valve/hot-main-out\u0001{}": 27,
+    "Valve/laundry-hot-stop\u0001IN\u0001Room/laundry\u0001{}": 13,
+    "Valve/main-bath-hot-stop\u0001HOT_FROM\u0001Valve/hot-main-out\u0001{}": 28,
+    "Valve/main-bath-hot-stop\u0001IN\u0001Room/main-bath\u0001{}": 14,
+    "Valve/main-bath-toilet-stop\u0001IN\u0001Room/main-bath\u0001{}": 8,
+    "Valve/main-bath-toilet-stop\u0001WATER_FROM\u0001Valve/upstairs-cold-branch\u0001{}": 23,
+    "Valve/old-garden-valve\u0001IN\u0001Room/yard\u0001{}": 10,
+    "Valve/old-garden-valve\u0001WATER_FROM\u0001Valve/water-main\u0001{}": 25,
+    "Valve/range-gas-cock\u0001GAS_FROM\u0001Valve/gas-main\u0001{}": 29,
+    "Valve/range-gas-cock\u0001IN\u0001Room/kitchen\u0001{}": 16,
+    "Valve/upstairs-cold-branch\u0001IN\u0001Room/utility-room\u0001{}": 5,
+    "Valve/upstairs-cold-branch\u0001WATER_FROM\u0001Valve/water-main\u0001{}": 20,
+    "Valve/water-main\u0001IN\u0001Room/utility-room\u0001{}": 3
+  }
+}

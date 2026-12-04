@@ -1,0 +1,20 @@
+# Room
+
+- [[Room/utility-room]]
+- [[Room/laundry]]
+- [[Room/workshop]]
+- [[Room/rec-room]]
+- [[Room/kitchen]]
+- [[Room/living-room]]
+- [[Room/dining-room]]
+- [[Room/half-bath]]
+- [[Room/entry]]
+- [[Room/garage]]
+- [[Room/yard]]
+- [[Room/main-bath]]
+- [[Room/kids-bath]]
+- [[Room/primary-bedroom]]
+- [[Room/bedroom-two]]
+- [[Room/bedroom-three]]
+- [[Room/attic]]
+
