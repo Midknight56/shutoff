@@ -1,24 +1,12 @@
 # Shutoff
 
-Tap what leaks. Shutoff shows the valve or breaker that cuts it, which feeds it cuts, which still run, and what else goes off.
+Tap what leaks in your house, and Shutoff names the valve or breaker that cuts it, which feeds it cuts, which still run, and what else goes off.
 
 Try it: **https://midknight56.github.io/shutoff/** (no sign in, no key; once the page shows "Available offline", it works with no network)
 
-![The shower leaks, not sure if hot or cold: Shutoff names the water main, the only valve that cuts both feeds, and offers the two nearest valves together](docs/pictures/02-shower-leak.png)
-
-## Judging criteria at a glance
-
-**Relate and connected context.** A house is four supply graphs in one: cold water, hot water, power and gas. Each feed is its own link type. "What stops this leak" is a walk up from the fixture, one feed at a time ([queries/01-stop-leak.cypher](queries/01-stop-leak.cypher)). "What goes off" is a walk down that names the feed each fixture loses ([queries/04-goes-off.cypher](queries/04-goes-off.cypher)). The upstairs shower depends on 6 controls across two supplies. The farthest is the main breaker, 4 steps away: shower, hot main out, water heater, heater breaker, main breaker. The page draws that route from the path Relate returns. Relate runs in three forms here: a folder of notes (`store/house/`), one `.rl` file (`store/house.rl`), and the WebAssembly build in the page, which keeps your own house in the browser's `opfs://` store.
-
-**Functionality and completeness.** The demo house holds 173 things and 303 links. The CLI, the page and the agent guide ask their questions through 37 query files. The CLI has 8 commands. The page answers stop, what goes off, what feeds this, away and gaps, and edits your own house, with no server. What if runs in the CLI only. Every save checks its feed in the same query. It refuses a loop found within 12 links, a feed of the wrong supply, a hot feed from anything but a hot valve or a water heater, and clearing the heater mark while hot valves hang off it; on a refusal nothing changes. Before a save, the page also counts the links up and down, and refuses a chain of 12 links or more, because lookups stop at 12. Opening a saved house writes it into a second browser store and checks it there for errors, loops, things with no name and chains of 12 links. The page switches to that store only when the whole write and check succeed. A test stops a restore half way, and another opens a broken file: both times the old house, photos, links and leak answer stay. The saved file keeps each fixture's expected feeds, so a feed lost after a restore still shows in Gaps. 102 Python tests and 20 browser tests pass. The commit messages record the failing runs before each fix.
-
-**Usefulness.** A leak at the shower asks: cold, hot or not sure. Not sure leads with a valve that cuts both feeds. If there is none, it leads with the nearest valve of each feed together, each with its spot and photo. If the record is missing a feed the fixture should have, it says "Cannot confirm a full shutoff" and names that feed. Each answer says which feeds the valve cuts and which still run, the spot when one is recorded, and what else goes off. Ties go to the valve that turns off fewer things. Owners add their own valves and breakers with a photo and an exact spot, and fixtures with their feeds, and change or remove them. A feed can be marked "not sure yet": it shows in Gaps, and no full shutoff is claimed until it is filled in. Adding a room again with the same name changes its floor; rooms cannot be renamed or removed. A short first setup walks through a room, the main valve with spot and photo, one fixture and a practice lookup that counts once an answer shows. The Gaps tab lists 7 holes in the demo record.
-
-**Documentation and reproducibility.** Every command in "Setup and run" that is marked Bash and shows output has its real output pasted under it. A test copies the tracked files to a new folder, runs those commands and compares the output line by line ([tests/test_readme.py](tests/test_readme.py)). It skips the `relate` command when that tool is not installed. Setup has separate PowerShell and Bash steps.
-
-**Creativity.** A house binder that is also a graph: it answers in the basement with no network once cached, reads like notes on GitHub, and goes with the house as one file.
-
 ## Use case
+
+![The shower leaks, not sure if hot or cold: Shutoff names the water main, the only valve that cuts both feeds, and offers the two nearest valves together](docs/pictures/02-shower-leak.png)
 
 You see water on the floor. You do not know which valve under which sink, or which breaker in which panel, turns it off. Shutoff knows, because the house is written down as what feeds what. A tap or a shower has two feeds, cold and hot, from two different valves. Shutoff asks which one leaks. It shows the valve, the feeds it cuts, the feeds that still run, where the valve is, and the list of everything that loses supply when you close it. It also answers the slow questions: what to switch off before two weeks away, what a breaker carries, and where the record has gaps.
 
@@ -26,11 +14,12 @@ Safety: Shutoff only says close or switch off. For gas it says to close the valv
 
 ## How it uses Relate
 
-**Mode: all three.** A directory store with the markdown codec (`store/house/`), a single file store (`store/house.rl`), and the in memory and `opfs://` stores of the WebAssembly build in the page.
+- Mode: directory. The house is a folder of notes, written by Relate's markdown codec, one note per thing (`store/house/`).
+- Why this mode: the notes folder is the house binder. A person can read and edit `store/house/Valve/water-main.md` on GitHub or in a notes app, and Relate reads the edit at the next open (a test changes a valve's spot in its note and opens the store again). The build writes the demo notes from `shutoff/house.py`, so a rebuild replaces a hand edit to a demo note.
+- What the graph models: rooms, fixtures, valves, breakers, panels, pictures and service notes, linked by what feeds what (the tables below).
 
-**Why this mode.** The notes folder is the house binder. A person can read and edit `store/house/Valve/water-main.md` on GitHub or in a notes app, and Relate reads the edit at the next open (a test changes a valve's spot in its note and opens the store again). The build writes the demo notes from `shutoff/house.py`, so a rebuild replaces a hand edit to a demo note. The `.rl` file is the one file the `relate` CLI and its MCP server open. The browser cannot open either of them, so the page loads the same house from `web/public/seed.cypher`. A Python test loads the notes folder, the `.rl` file and the seed script (in Relate's in memory store) and compares the counts, the links, the node properties (all but the codec's own `type`, `labels` and `body` fields) and the 7 gaps. A page test compares the node counts in the browser with the CLI. Your own house, added in the page, lives in `opfs://house` and stays after a reload.
+`python -m shutoff build` also writes two copies of the same graph. `store/house.rl` is one file, for the `relate` CLI and its MCP server. `web/public/seed.cypher` is a script, for the page, because the browser build cannot open a folder or a file; the page runs it in Relate's WebAssembly build. A Python test loads the notes folder, the `.rl` file and the seed script and compares the counts, the links, the node properties (all but the codec's own `type`, `labels` and `body` fields) and the 7 gaps. A page test compares the node counts in the browser with the CLI. Your own house, added in the page, lives in an `opfs://` store in your browser and stays after a reload.
 
-**What the graph models.**
 
 | Node | Holds |
 | --- | --- |
@@ -276,6 +265,18 @@ npx playwright test
 | `opfs://house` | Your own house, in this browser's storage. The page has no server code, and a page test records every request while an owner builds a house: all go to the page's own address. |
 
 `python -m shutoff build` makes the stores, the seed and the cards from `shutoff/house.py`. The demo house is invented: no real address, person or home ([docs/DATA.md](docs/DATA.md)). The room outlines of the demo drawing are in `web/src/layout.js`; fixtures and valves are placed from query rows.
+
+## Judging criteria at a glance
+
+**Relate and connected context.** A house is four supply graphs in one: cold water, hot water, power and gas. Each feed is its own link type. "What stops this leak" is a walk up from the fixture, one feed at a time ([queries/01-stop-leak.cypher](queries/01-stop-leak.cypher)). "What goes off" is a walk down that names the feed each fixture loses ([queries/04-goes-off.cypher](queries/04-goes-off.cypher)). The upstairs shower depends on 6 controls across two supplies. The farthest is the main breaker, 4 steps away: shower, hot main out, water heater, heater breaker, main breaker. The page draws that route from the path Relate returns. The house is a folder of notes in directory mode (`store/house/`). The build also writes it as one `.rl` file (`store/house.rl`) and as a script that Relate's WebAssembly build loads in the page, which keeps your own house in the browser's `opfs://` store.
+
+**Functionality and completeness.** The demo house holds 173 things and 303 links. The CLI, the page and the agent guide ask their questions through 37 query files. The CLI has 8 commands. The page answers stop, what goes off, what feeds this, away and gaps, and edits your own house, with no server. What if runs in the CLI only. Every save checks its feed in the same query. It refuses a loop found within 12 links, a feed of the wrong supply, a hot feed from anything but a hot valve or a water heater, and clearing the heater mark while hot valves hang off it; on a refusal nothing changes. Before a save, the page also counts the links up and down, and refuses a chain of 12 links or more, because lookups stop at 12. Opening a saved house writes it into a second browser store and checks it there for errors, loops, things with no name and chains of 12 links. The page switches to that store only when the whole write and check succeed. A test stops a restore half way, and another opens a broken file: both times the old house, photos, links and leak answer stay. The saved file keeps each fixture's expected feeds, so a feed lost after a restore still shows in Gaps. 102 Python tests and 20 browser tests pass. The commit messages record the failing runs before each fix.
+
+**Usefulness.** A leak at the shower asks: cold, hot or not sure. Not sure leads with a valve that cuts both feeds. If there is none, it leads with the nearest valve of each feed together, each with its spot and photo. If the record is missing a feed the fixture should have, it says "Cannot confirm a full shutoff" and names that feed. Each answer says which feeds the valve cuts and which still run, the spot when one is recorded, and what else goes off. Ties go to the valve that turns off fewer things. Owners add their own valves and breakers with a photo and an exact spot, and fixtures with their feeds, and change or remove them. A feed can be marked "not sure yet": it shows in Gaps, and no full shutoff is claimed until it is filled in. Adding a room again with the same name changes its floor; rooms cannot be renamed or removed. A short first setup walks through a room, the main valve with spot and photo, one fixture and a practice lookup that counts once an answer shows. The Gaps tab lists 7 holes in the demo record.
+
+**Documentation and reproducibility.** Every command in "Setup and run" that is marked Bash and shows output has its real output pasted under it. A test copies the tracked files to a new folder, runs those commands and compares the output line by line ([tests/test_readme.py](tests/test_readme.py)). It skips the `relate` command when that tool is not installed. Setup has separate PowerShell and Bash steps.
+
+**Creativity.** A house binder that is also a graph: it answers in the basement with no network once cached, reads like notes on GitHub, and goes with the house as one file.
 
 ## Before and during the contest
 
