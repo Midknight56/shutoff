@@ -72,7 +72,7 @@ def cmd_depends(a):
     with _open(a.store) as c:
         r = store.ask(c, 'depends-on', fixture=a.fixture)
     for x in r:
-        print(f"{x['steps']} steps: {x['control']} ({x['kind'].lower()}{', main' if x['main'] else ''})")
+        print(f"{x['steps']} {'step' if x['steps'] == 1 else 'steps'}: {x['control']} ({x['kind'].lower()}{', main' if x['main'] else ''})")
     return 0
 
 

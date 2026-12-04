@@ -121,3 +121,4 @@ code { background: var(--bg); padding: 2px 6px; border-radius: 6px; font-size: 1
 .lg.pnl { border: 2px solid var(--power); border-radius: 2px; width: 10px; }
 .card { max-width: 340px; }
 .house .flag .disc, .house .flag .diamond, .house .flag rect:first-child { stroke: var(--danger); stroke-width: 4; stroke-dasharray: 4 3; }
+.brk small { white-space: nowrap; }

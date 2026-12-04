@@ -348,7 +348,7 @@ function openPanel(panel) {
   showTab('answer');
   const room = Object.keys(ROOMS).find((r) => PANELS[panel].x >= ROOMS[r].x && PANELS[panel].x < ROOMS[r].x + ROOMS[r].w &&
     PANELS[panel].y >= ROOMS[r].y && PANELS[panel].y < ROOMS[r].y + ROOMS[r].h);
-  const list = state.controls.filter((c) => c.kind === 'Breaker' && c.room === room);
+  const list = state.controls.filter((c) => c.kind === 'Breaker' && c.room === room).sort((a, b) => (b.main === true) - (a.main === true));
   renderPanel(`<p class="for">Panel door open</p><h2 class="do"><span>${words(panel)}</span></h2>
     <div class="breakers">${list.map((b) => `<button class="brk${b.main ? ' main' : ''}" data-brk="${b.name}"><span>${words(b.name)}</span><small>${b.amps} A</small></button>`).join('')}</div>`);
   for (const b of document.querySelectorAll('[data-brk]')) b.addEventListener('click', () => pickControl(b.dataset.brk));

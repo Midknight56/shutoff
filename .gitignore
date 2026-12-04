@@ -7,11 +7,10 @@ node_modules/
 web/dist/
 .env
 spike/out/
-store/*/.relate.lock
-store/*/.relate.writer
 .pytest_cache/
 web/spike/wasm/
 web/public/wasm/
 web/test-results/
 web/playwright-report/
 docs/shots/
+!store/*/.relate/wal/*.log

@@ -34,12 +34,26 @@ try {
     await d.screenshot({ path: `${out}/07-gaps.png` });
     await d.click('#leak'); await d.waitForTimeout(400);
     await d.screenshot({ path: `${out}/08-leak-button.png` });
+    await d.click('[data-tab="mine"]'); await d.click('#go-mine');
+    await d.waitForSelector('#panel[data-busy="0"] #f-room');
+    await d.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+    const add = async (form, fill) => { await d.waitForSelector('#panel[data-busy="0"] #f-room'); for (const [k, v] of fill) {
+      if (v === true) await d.check(`${form} [name=${k}]`); else if (k === 'kind' || k === 'floor' || k === 'from' || k === 'room' || k === 'supply') await d.selectOption(`${form} [name=${k}]`, v); else await d.fill(`${form} [name=${k}]`, v); }
+      await d.click(`${form} button`); await d.waitForTimeout(400); };
+    await add('#f-room', [['name', 'Basement'], ['floor', 'basement']]);
+    await add('#f-room', [['name', 'Kitchen'], ['floor', 'ground']]);
+    await add('#f-control', [['name', 'Water main'], ['main', true], ['room', 'basement']]);
+    await add('#f-control', [['name', 'Sink stop'], ['room', 'kitchen'], ['from', 'water-main']]);
+    await add('#f-fixture', [['name', 'Kitchen tap'], ['kind', 'tap'], ['room', 'kitchen'], ['from', 'sink-stop']]);
+    await d.click('#mylist [data-fx="kitchen-tap"]'); await d.waitForTimeout(400);
+    await d.screenshot({ path: `${out}/09-my-house.png` });
+    await d.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
     const m = await page({ width: 390, height: 844 });
-    await m.screenshot({ path: `${out}/09-phone-start.png` });
+    await m.screenshot({ path: `${out}/10-phone-start.png` });
     await m.click('[data-name="kitchen-tap"]'); await m.waitForTimeout(300);
-    await m.screenshot({ path: `${out}/10-phone-zoomed.png` });
+    await m.screenshot({ path: `${out}/11-phone-zoomed.png` });
     await m.click('[data-name="kitchen-tap"]'); await m.waitForTimeout(400);
-    await m.screenshot({ path: `${out}/11-phone-kitchen.png`, fullPage: true });
+    await m.screenshot({ path: `${out}/12-phone-kitchen.png`, fullPage: true });
   }
   console.log('errors:', JSON.stringify(errors));
 } finally { await browser.close(); srv.kill(); }
