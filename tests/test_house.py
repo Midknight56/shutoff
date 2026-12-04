@@ -58,6 +58,14 @@ def test_queries_are_safe(fname):
     for m in re.findall(VARLEN, s):
         assert re.search(r'\*\d*\.\.\d+', m), f'{fname}: a variable-length pattern without an upper bound: {m}'
     assert ';' not in s, f'{fname}: more than one statement'
+    m = re.search(VARLEN, s)
+    if m and 'shortestPath' not in s:
+        # A filter right after a walk is pushed down into the walk by the planner (300 MB in 0.5 s, 3 Dec,
+        # master plan rule 3b). So the clause after a walk must close the set first.
+        after = s[m.end():]
+        after = after[after.index(')') + 1:].lstrip()
+        assert re.match(r'WITH (\w+, )*collect\(DISTINCT \w+\) AS \w+|WITH DISTINCT \w+ SET ', after), \
+            f'{fname}: unsafe clause after the walk: {after[:50]}'
     # it runs under the guard, in under 2 s and 300 MB, on the demo house
     r = subprocess.run([PY, '-I', os.path.join(ROOT, 'tools', 'guard.py'), '--mem-mb', '300', '--secs', '2', '--',
                         PY, os.path.join(ROOT, 'tests', 'run_one.py'), HOUSE_RL, fname],

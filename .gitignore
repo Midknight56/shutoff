@@ -12,3 +12,6 @@ store/*/.relate.writer
 .pytest_cache/
 web/spike/wasm/
 web/public/wasm/
+web/test-results/
+web/playwright-report/
+docs/shots/
