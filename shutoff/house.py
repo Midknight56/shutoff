@@ -37,17 +37,17 @@ VALVES = [
 
 # Where to put a hand on each valve: the exact spot, written for a stranger in a hurry.
 SPOTS = {
-    'water-main': 'where the pipe comes through the front wall, left of the heater, blue lever',
+    'water-main': 'where the pipe comes through the front wall, left of the heater, blue wheel handle',
     'heater-cold-in': 'on the cold pipe just above the water heater',
     'upstairs-cold-branch': 'on the pipe that rises into the ceiling, right of the heater, red tag',
     'kitchen-cold-stop': 'under the sink, left side, behind the bin',
-    'laundry-cold-stop': 'behind the washer, blue handle',
+    'laundry-cold-stop': 'behind the washer, blue wheel handle',
     'main-bath-toilet-stop': 'behind the toilet, low on the wall',
     'kids-bath-toilet-stop': 'behind the toilet, low on the wall',
     'old-garden-valve': 'by the back steps, under a round lid in the grass',
-    'hot-main-out': 'on the hot pipe on top of the water heater, red handle',
+    'hot-main-out': 'on the hot pipe on top of the water heater, red wheel handle',
     'kitchen-hot-stop': 'under the sink, right side',
-    'laundry-hot-stop': 'behind the washer, red handle',
+    'laundry-hot-stop': 'behind the washer, red wheel handle',
     'main-bath-hot-stop': 'under the sink, right side',
     'gas-main': 'beside the gas meter, yellow lever',
     'range-gas-cock': 'behind the range, low on the wall',

@@ -31,11 +31,17 @@ def cmd_check(a):
     print(f"{nodes.get('Room', 0)} rooms, {nodes.get('Fixture', 0)} fixtures, {nodes.get('Valve', 0)} valves, "
           f"{nodes.get('Breaker', 0)} breakers, {nodes.get('Panel', 0)} panels")
     words = {'no_path': 'no way back to a main', 'unused': 'feeds nothing', 'no_picture': 'has no picture',
-             'mixed_critical': 'carries a critical thing beside ordinary ones'}
+             'mixed_critical': 'carries a critical thing beside ordinary ones', 'missing_feed': 'is missing a feed it should have'}
     total = sum(len(v) for v in g.values())
+    with _open(a.store) as c:
+        missing = checks.missing_feeds(c)
     for k, names in g.items():
         for n in names:
-            print(f'gap: {n} {words[k]}')
+            if k == 'missing_feed':
+                lost = [FEED_WORDS[checks.FEED[t]] for x, t in missing if x == n and t]
+                print(f"gap: {n} " + (f"has no {' or '.join(lost)} feed in the record" if lost else 'has no feed in the record'))
+            else:
+                print(f'gap: {n} {words[k]}')
     print(f'{total} gaps' if total else 'no gaps')
     return 0
 
@@ -56,26 +62,37 @@ def _off_line(off):
 def cmd_stop(a):
     with _open(a.store) as c:
         r = checks.stop(c, a.fixture, a.supply)
-    if not r['options']:
+    verb = 'switch off' if a.supply == 'power' else 'close'
+    if len(r['want']) > 1 or len(r['feeds']) > 1:
+        which = {'water': 'not sure if hot or cold', 'cold': 'the cold side', 'hot': 'the hot side'}.get(a.supply, a.supply)
+        print(f"leak at {a.fixture}, {which}. It has {len(r['feeds'])} {'feed' if len(r['feeds']) == 1 else 'feeds'}"
+              + (': ' + ', '.join(f"{FEED_WORDS[f]} from {ctl}" for f, ctl in r['feeds'].items()) if r['feeds'] else ''))
+    if r['unresolved']:
+        print('cannot confirm a full shutoff: ' + ', '.join(f"no {FEED_WORDS[f]} feed in the record" for f in r['unresolved']))
+        for p in r['parts']:
+            print(f"{verb} {p['control']} in the {_t(p['room'])}: it cuts {_feeds([f for f in p['cuts'] if f in r['want']])} only")
+        return 1
+    lead = r['lead']
+    if not lead:
         print(f"nothing in the record stops {a.supply} at {a.fixture}")
         return 1
-    verb = 'switch off' if a.supply == 'power' else 'close'
-    if len(r['feeds']) > 1:
-        which = {'water': 'not sure if hot or cold', 'cold': 'the cold side', 'hot': 'the hot side'}[a.supply]
-        print(f"leak at {a.fixture}, {which}. It has {len(r['feeds'])} feeds: "
-              + ', '.join(f"{FEED_WORDS[f]} from {ctl}" for f, ctl in r['feeds'].items()))
-    near = r['options'][0]
-    print(f"{verb} {near['control']} in the {_t(near['room'])}: it cuts {_feeds(near['cuts'])}")
-    for f, ctl in near['remains'].items():
-        print(f"still on: {FEED_WORDS[f]} from {ctl}")
-    if near['spot']:
-        print(f"where: {near['spot']}")
-    print(f"picture: {near['picture'] or 'none in the record'}")
-    print(f"goes off with it ({len(near['goes_off'])}): {', '.join(_off_line(x) for x in near['goes_off'])}")
-    if r['nearest_each']:
+    if len(lead['controls']) > 1:
+        print(f"{verb} {' and '.join(lead['controls'])}: together they cut {_feeds(lead['cuts'])}")
+        for p in lead['parts']:
+            print(f"  {p['control']} in the {_t(p['room'])}: {_feeds([f for f in p['cuts'] if f in r['want']])}"
+                  + (f", where: {p['spot']}" if p['spot'] else '') + f", picture: {p['picture'] or 'none in the record'}")
+    else:
+        print(f"{verb} {lead['control']} in the {_t(lead['room'])}: it cuts {_feeds(lead['cuts'])}")
+        for f, ctl in lead['remains'].items():
+            print(f"still on: {FEED_WORDS[f]} from {ctl}")
+        if lead['spot']:
+            print(f"where: {lead['spot']}")
+        print(f"picture: {lead['picture'] or 'none in the record'}")
+    print(f"goes off with it ({len(lead['goes_off'])}): {', '.join(_off_line(x) for x in lead['goes_off'])}")
+    if r['nearest_each'] and len(lead['controls']) == 1:
         print('or close both nearest valves: ' + ' and '.join(r['nearest_each']))
     main = next((o for o in r['options'] if o['main']), None)
-    if main and main is not near:
+    if main and main['control'] not in lead['controls']:
         print(f"the main, {main['control']}, would turn off {len(main['goes_off'])} things")
     if a.supply == 'gas':
         print('gas: close the valve only if you can do so safely, leave the house, and call your gas company or a '
@@ -110,7 +127,7 @@ def cmd_away(a):
     print('close: ' + ', '.join(r['close']))
     print('switch off: ' + ', '.join(r['switch_off']))
     print('keep on: ' + ', '.join(r['keep_on']))
-    print('gas: leave it as it is. If it is closed, a licensed gas fitter turns it back on.')
+    print('gas: leave it as it is.')
     return 0
 
 

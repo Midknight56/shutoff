@@ -23,7 +23,7 @@ def test_findings_exact(house):
 
 def test_clean_copy_is_clean(fixed):
     g = checks.gaps(fixed)
-    assert g == {'no_path': [], 'unused': [], 'no_picture': [], 'mixed_critical': []}
+    assert g == {'no_path': [], 'unused': [], 'no_picture': [], 'mixed_critical': [], 'missing_feed': []}
     nodes, _ = checks.counts(fixed)
     assert nodes['Fixture'] > 60
 
@@ -194,8 +194,8 @@ def test_breaker_cuts_power_only(house):
 
 
 def test_my_house_edit_remove_photo_and_feeds():
-    """The page's own-house queries, on an empty store: several feeds per fixture, a wrong feed type is refused,
-    a control can be edited and removed, and a photo replaces the old one."""
+    """The page's own-house queries, on an empty store: several feeds per fixture, a wrong feed type refuses the
+    whole save, a control can be edited and removed, and a photo replaces the old one."""
     c = store.connect(':memory:')
     ask = lambda q, **p: store.rows(c, store.load_query(q)[1], p)
     ask('add-room', name='kitchen', floor='ground')
@@ -203,18 +203,25 @@ def test_my_house_edit_remove_photo_and_feeds():
     for name, kind, supply, main, frm in [('water-main', 'Valve', 'water', True, ''),
                                           ('cold-stop', 'Valve', 'water', False, 'water-main'),
                                           ('hot-stop', 'Valve', 'hot', False, ''),
-                                          ('main-breaker', 'Breaker', 'power', True, ''),
-                                          ('wrong', 'Valve', 'gas', False, 'water-main')]:
-        ask('add-control', name=name, kind=kind, supply=supply, main=main, room='basement', **{'from': frm},
-            spot='by the meter')
+                                          ('main-breaker', 'Breaker', 'power', True, '')]:
+        assert ask('add-control', name=name, kind=kind, supply=supply, main=main, room='basement', **{'from': frm},
+                   spot='by the meter')[0]['why'] == 'ok'
     links = lambda: sorted((r['from'], r['type'], r['to']) for r in ask('supply-links'))
-    assert ('wrong', 'GAS_FROM', 'water-main') not in links(), 'a gas valve was fed by a water valve'
-    # one fixture, three feeds; the power feed names a valve, so it is refused
-    ask('save-fixture', name='sink', kind='sink', critical=False, room='kitchen', cold='cold-stop', hot='hot-stop',
-        power='water-main', gas='')
+    # a gas valve fed by a water valve: nothing is saved
+    assert ask('add-control', name='wrong', kind='Valve', supply='gas', main=False, room='basement',
+               **{'from': 'water-main'}, spot='')[0]['why'] == 'supply'
+    assert 'wrong' not in {r['name'] for r in ask('controls')}
+    # the power feed names a valve, so the whole fixture is refused
+    assert ask('save-fixture', name='sink', kind='sink', critical=False, heater=False, room='kitchen', cold='cold-stop',
+               hot='hot-stop', power='water-main', gas='')[0]['why'] == 'supply'
+    assert 'Fixture' not in checks.counts(c)[0]
+    # one fixture, two feeds
+    assert ask('save-fixture', name='sink', kind='sink', critical=False, heater=False, room='kitchen', cold='cold-stop',
+               hot='hot-stop', power='', gas='')[0]['why'] == 'ok'
     assert [x for x in links() if x[0] == 'sink'] == [('sink', 'HOT_FROM', 'hot-stop'), ('sink', 'WATER_FROM', 'cold-stop')]
     # edit: the cold stop moves to the kitchen and is now fed by nothing; its spot changes
-    ask('edit-control', name='cold-stop', main=False, room='kitchen', **{'from': ''}, spot='under the sink, left')
+    assert ask('edit-control', name='cold-stop', main=False, room='kitchen', **{'from': ''},
+               spot='under the sink, left')[0]['why'] == 'ok'
     ctl = {r['name']: r for r in ask('controls')}
     assert ctl['cold-stop']['room'] == 'kitchen' and ctl['cold-stop']['spot'] == 'under the sink, left'
     assert ('cold-stop', 'WATER_FROM', 'water-main') not in links()
@@ -224,10 +231,11 @@ def test_my_house_edit_remove_photo_and_feeds():
     ask('set-picture', name='cold-stop', file='data:image/jpeg;base64,BBBB')
     assert {r['name']: r['picture'] for r in ask('controls')}['cold-stop'] == 'data:image/jpeg;base64,BBBB'
     assert checks.counts(c)[0]['Picture'] == 1
-    # remove the control: its picture goes too, and the sink's cold feed is now a gap with no feed link
+    # remove the control: its picture goes too, and the sink's cold feed is now a missing feed
     ask('remove-control', name='cold-stop')
     assert 'cold-stop' not in {r['name'] for r in ask('controls')} and 'Picture' not in checks.counts(c)[0]
     assert [x for x in links() if x[0] == 'sink'] == [('sink', 'HOT_FROM', 'hot-stop')]
+    assert ('sink', 'WATER_FROM') in checks.missing_feeds(c)
     ask('remove-fixture', name='sink')
     assert 'Fixture' not in checks.counts(c)[0]
     c.close()
@@ -283,3 +291,124 @@ def test_agent_guide_quotes_the_query_files():
     assert len(quoted) == 5
     for name, body in quoted:
         assert body.strip() == store.load_query(name)[1], name
+
+
+def _own_house(tmp_path=None):
+    """A small owned house where no single valve cuts both feeds of the tap: the tap's cold comes from the street main,
+    and its hot comes from a heater on a second main (a well). Built with the page's own queries."""
+    c = store.connect(str(tmp_path / 'own') if tmp_path else ':memory:')
+    ask = lambda q, **p: store.rows(c, store.load_query(q)[1], p)
+    ask('add-room', name='kitchen', floor='ground')
+    for name, supply, main, frm in [('street-main', 'water', True, ''), ('well-main', 'water', True, ''),
+                                    ('sink-cold', 'water', False, 'street-main')]:
+        assert ask('add-control', name=name, kind='Valve', supply=supply, main=main, room='kitchen', **{'from': frm},
+                   spot='by the wall')[0]['why'] == 'ok'
+    assert ask('save-fixture', name='heater', kind='appliance', critical=False, heater=True, room='kitchen',
+               cold='well-main', hot='', power='', gas='')[0]['why'] == 'ok'
+    assert ask('add-control', name='heater-out', kind='Valve', supply='hot', main=False, room='kitchen',
+               **{'from': 'heater'}, spot='on top of the heater')[0]['why'] == 'ok'
+    assert ask('save-fixture', name='tap', kind='tap', critical=False, heater=False, room='kitchen', cold='sink-cold',
+               hot='heater-out', power='', gas='')[0]['why'] == 'ok'
+    return c, ask
+
+
+def test_not_sure_leads_with_the_pair_when_no_single_valve_cuts_both():
+    c, ask = _own_house()
+    r = checks.stop(c, 'tap', 'water')
+    assert r['options'] == [], 'no single valve cuts both feeds here'
+    assert r['lead']['controls'] == ['sink-cold', 'heater-out'], r['lead']
+    assert r['lead']['cuts'] == ['cold', 'hot'] and r['unresolved'] == []
+    # the hot side alone still leads with one valve
+    assert checks.stop(c, 'tap', 'hot')['lead']['controls'] == ['heater-out']
+    c.close()
+
+
+def test_cli_prints_the_pair_and_the_unresolved_feed(tmp_path):
+    c, ask = _own_house(tmp_path)
+    # a second tap that should have hot water, but its hot feed is not in the record
+    assert ask('save-fixture', name='tub', kind='tub', critical=False, heater=False, room='kitchen', cold='sink-cold',
+               hot='heater-out', power='', gas='')[0]['why'] == 'ok'
+    ask('remove-control', name='heater-out')
+    c.close()
+    run = lambda *a: subprocess.run([PY, '-m', 'shutoff', '--store', str(tmp_path / 'own'), *a], cwd=ROOT,
+                                    capture_output=True, text=True, timeout=60)
+    p = run('stop', 'tap')
+    assert 'cannot confirm a full shutoff: no hot water feed in the record' in p.stdout, p.stdout + p.stderr
+    c = store.connect(str(tmp_path / 'own'))
+    ask = lambda q, **p: store.rows(c, store.load_query(q)[1], p)
+    assert ask('add-control', name='heater-out', kind='Valve', supply='hot', main=False, room='kitchen',
+               **{'from': 'heater'}, spot='on top of the heater')[0]['why'] == 'ok'
+    ask('save-fixture', name='tap', kind='tap', critical=False, heater=False, room='kitchen', cold='sink-cold',
+        hot='heater-out', power='', gas='')
+    c.close()
+    p = run('stop', 'tap')
+    assert 'close sink-cold and heater-out: together they cut cold water and hot water' in p.stdout, p.stdout + p.stderr
+
+
+def test_feed_checks_refuse_loops_wrong_sources_and_keep_the_old_link():
+    c, ask = _own_house()
+    links = lambda: sorted((r['from'], r['type'], r['to']) for r in ask('supply-links'))
+    assert ask('add-control', name='branch', kind='Valve', supply='water', main=False, room='kitchen',
+               **{'from': 'sink-cold'}, spot='')[0]['why'] == 'ok'
+    before = links()
+    # two valves made to feed each other
+    r = ask('edit-control', name='sink-cold', main=False, room='kitchen', **{'from': 'branch'}, spot='by the wall')
+    assert r[0]['why'] == 'loop' and links() == before, r
+    # a valve fed by itself
+    assert ask('edit-control', name='sink-cold', main=False, room='kitchen', **{'from': 'sink-cold'},
+               spot='by the wall')[0]['why'] == 'loop'
+    # the tap is fed by heater-out, so feeding heater-out from the tap is a loop
+    assert ask('edit-control', name='heater-out', main=False, room='kitchen', **{'from': 'tap'},
+               spot='')[0]['why'] == 'loop'
+    # hot water only from a hot valve or a heater, never from another fixture
+    assert ask('add-control', name='odd', kind='Valve', supply='hot', main=False, room='kitchen', **{'from': 'tap'},
+               spot='')[0]['why'] == 'supply'
+    # a feed that is not in the record
+    assert ask('add-control', name='odd', kind='Valve', supply='water', main=False, room='kitchen',
+               **{'from': 'nothing-here'}, spot='')[0]['why'] == 'missing'
+    assert 'odd' not in {r['name'] for r in ask('controls')}
+    # the heater's hot feed from its own hot valve is a loop; the old feeds stay
+    r = ask('save-fixture', name='heater', kind='appliance', critical=False, heater=True, room='kitchen',
+            cold='well-main', hot='heater-out', power='', gas='')
+    assert r[0]['why'] == 'loop' and links() == before, r
+    assert links() == before
+    c.close()
+
+
+def test_a_removed_feed_is_a_gap_even_when_another_feed_stays():
+    c, ask = _own_house()
+    assert checks.gaps(c)['missing_feed'] == []
+    ask('remove-control', name='heater-out')
+    assert checks.gaps(c)['missing_feed'] == ['tap']
+    assert ('tap', 'HOT_FROM') in checks.missing_feeds(c)
+    c.close()
+
+
+def test_cards_agree_with_the_record():
+    """Each drawn card says it is an illustration. A valve drawn as a wheel is never called a lever in its spot, and
+    a lever is never called a wheel. A breaker card marks the breaker's own slot and says the same slot number."""
+    from shutoff import cards, house
+    h = house.demo()
+    spots = {v['name']: v.get('spot') or '' for v in h['valves']}
+    made = cards.all_cards(h)
+    for v in h['valves']:
+        svg = made.get(f"{v['name']}.svg")
+        if not svg:
+            continue
+        assert 'ILLUSTRATION' in svg
+        if 'Turn the wheel' in svg:
+            assert 'lever' not in spots[v['name']], v['name']
+        if 'Turn the lever' in svg:
+            assert 'wheel' not in spots[v['name']], v['name']
+    for b in h['breakers']:
+        svg = made.get(f"{b['name']}.svg")
+        if not svg or b['main']:
+            continue
+        assert f"slot {b['slot']}" in svg, b['name']
+        marked = re.findall(r'>(\d+)</text><rect x="150" y="\d+" width="120" height="16" rx="3" fill="#1f9d74"', svg)
+        assert marked == [str(b['slot'])], (b['name'], marked)
+
+
+def test_away_makes_no_licensing_claim():
+    out = subprocess.run([PY, '-m', 'shutoff', 'away'], cwd=ROOT, capture_output=True, text=True, timeout=60).stdout
+    assert out.strip().splitlines()[-1] == 'gas: leave it as it is.'

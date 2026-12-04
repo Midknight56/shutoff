@@ -1,8 +1,12 @@
 ---
 type: Fixture
 critical: false
+heater: false
 kind: sink
 name: main-bath-sink
+needs:
+  - cold
+  - hot
 HOT_FROM:
   - "[[Valve/main-bath-hot-stop]]"
 IN:

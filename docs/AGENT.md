@@ -9,7 +9,7 @@ Relate's own MCP server opens the house read only. No code of ours runs:
 Five questions an agent can answer, each with the Cypher it should run. Each statement below is quoted word for word
 from its file in `queries/`, and a test checks that the quote and the file still match
 (`tests/test_house.py::test_agent_guide_quotes_the_query_files`). Names in the house use dashes, such as
-`kitchen-tap`. Run `MATCH (f:Fixture) RETURN f.name ORDER BY f.name` first to see them.
+`kitchen-tap`. Run [queries/13-fixtures.cypher](../queries/13-fixtures.cypher) first to see them.
 
 ## 1. Something leaks at the kitchen tap. Which valve do I close?
 

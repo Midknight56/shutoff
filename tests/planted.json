@@ -1,99 +1,101 @@
 {
-  "gaps": {
-    "no_path": [
-      "attic-fan",
-      "garden-tap"
-    ],
-    "unused": [
-      "spare-breaker"
-    ],
-    "no_picture": [
-      "bedroom-three-circuit",
-      "dryer-gas-cock",
-      "kids-bath-toilet-stop"
-    ],
-    "mixed_critical": [
-      "basement-circuit"
-    ]
+ "gaps": {
+  "no_path": [
+   "garden-tap"
+  ],
+  "unused": [
+   "spare-breaker"
+  ],
+  "no_picture": [
+   "bedroom-three-circuit",
+   "dryer-gas-cock",
+   "kids-bath-toilet-stop"
+  ],
+  "mixed_critical": [
+   "basement-circuit"
+  ],
+  "missing_feed": [
+   "attic-fan"
+  ]
+ },
+ "goes_off": {
+  "kitchen-cold-stop": [
+   "fridge-ice-maker",
+   "kitchen-tap"
+  ],
+  "hot-main-out": [
+   "dishwasher",
+   "half-bath-sink",
+   "kids-bath-sink",
+   "kids-bath-tub",
+   "kitchen-tap",
+   "main-bath-shower",
+   "main-bath-sink",
+   "utility-sink",
+   "washer"
+  ],
+  "gas-main": [
+   "dryer",
+   "furnace",
+   "gas-range"
+  ],
+  "garage-subpanel-feed": [
+   "car-charger-plug",
+   "garage-door-opener",
+   "garage-lights",
+   "garage-outlets-wall",
+   "tool-charger"
+  ],
+  "basement-circuit": [
+   "sump-pump",
+   "utility-lights",
+   "workshop-lights",
+   "workshop-outlets"
+  ]
+ },
+ "leak": {
+  "main-bath-shower": {
+   "cold": "upstairs-cold-branch",
+   "hot": "hot-main-out",
+   "water": "water-main"
   },
-  "goes_off": {
-    "kitchen-cold-stop": [
-      "fridge-ice-maker",
-      "kitchen-tap"
-    ],
-    "hot-main-out": [
-      "dishwasher",
-      "half-bath-sink",
-      "kids-bath-sink",
-      "kids-bath-tub",
-      "kitchen-tap",
-      "main-bath-shower",
-      "main-bath-sink",
-      "utility-sink",
-      "washer"
-    ],
-    "gas-main": [
-      "dryer",
-      "furnace",
-      "gas-range"
-    ],
-    "garage-subpanel-feed": [
-      "car-charger-plug",
-      "garage-door-opener",
-      "garage-lights",
-      "garage-outlets-wall",
-      "tool-charger"
-    ],
-    "basement-circuit": [
-      "sump-pump",
-      "utility-lights",
-      "workshop-lights",
-      "workshop-outlets"
-    ]
+  "kitchen-tap": {
+   "cold": "kitchen-cold-stop",
+   "hot": "kitchen-hot-stop",
+   "water": "water-main"
   },
-  "leak": {
-    "main-bath-shower": {
-      "cold": "upstairs-cold-branch",
-      "hot": "hot-main-out",
-      "water": "water-main"
-    },
-    "kitchen-tap": {
-      "cold": "kitchen-cold-stop",
-      "hot": "kitchen-hot-stop",
-      "water": "water-main"
-    },
-    "main-bath-sink": {
-      "cold": "upstairs-cold-branch",
-      "hot": "main-bath-hot-stop",
-      "water": "water-main"
-    },
-    "washer": {
-      "cold": "laundry-cold-stop",
-      "hot": "laundry-hot-stop",
-      "water": "water-main"
-    },
-    "dishwasher": {
-      "hot": "kitchen-hot-stop",
-      "water": "kitchen-hot-stop"
-    },
-    "fridge-ice-maker": {
-      "cold": "kitchen-cold-stop",
-      "water": "kitchen-cold-stop"
-    },
-    "main-bath-toilet": {
-      "water": "main-bath-toilet-stop"
-    },
-    "kids-bath-toilet": {
-      "water": "kids-bath-toilet-stop"
-    },
-    "half-bath-toilet": {
-      "water": "water-main"
-    },
-    "outdoor-tap": {
-      "water": "water-main"
-    },
-    "water-heater": {
-      "water": "heater-cold-in"
-    }
+  "main-bath-sink": {
+   "cold": "upstairs-cold-branch",
+   "hot": "main-bath-hot-stop",
+   "water": "water-main"
+  },
+  "washer": {
+   "cold": "laundry-cold-stop",
+   "hot": "laundry-hot-stop",
+   "water": "water-main"
+  },
+  "dishwasher": {
+   "hot": "kitchen-hot-stop",
+   "water": "kitchen-hot-stop"
+  },
+  "fridge-ice-maker": {
+   "cold": "kitchen-cold-stop",
+   "water": "kitchen-cold-stop"
+  },
+  "main-bath-toilet": {
+   "water": "main-bath-toilet-stop"
+  },
+  "kids-bath-toilet": {
+   "water": "kids-bath-toilet-stop"
+  },
+  "half-bath-toilet": {
+   "water": "water-main"
+  },
+  "outdoor-tap": {
+   "water": "water-main"
+  },
+  "water-heater": {
+   "water": "heater-cold-in"
   }
+ }
 }

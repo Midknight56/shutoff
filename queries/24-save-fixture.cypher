@@ -1,20 +1,31 @@
-// Add or change a fixture: its room and each of its feeds. A feed only links to a control of its own supply.
-// params: name, kind, critical, room, cold, hot, power, gas
+// Add or change a fixture: its room, whether it heats water, and each feed it should have. A loop, a missing feed or a feed of the wrong supply changes nothing.
+// params: name, kind, critical, heater, room, cold, hot, power, gas
 MATCH (room:Room {name: $room})
-MERGE (f:Fixture {name: $name})
-SET f.kind = $kind, f.critical = $critical
-WITH f, room
+OPTIONAL MATCH (me:Fixture {name: $name})<-[:WATER_FROM|HOT_FROM|POWER_FROM|GAS_FROM*0..12]-(y)
+WITH room, collect(DISTINCT y) AS seen
+OPTIONAL MATCH (c:Valve {name: coalesce($cold, ''), supply: 'water'})
+OPTIONAL MATCH (h:Valve {name: coalesce($hot, ''), supply: 'hot'})
+OPTIONAL MATCH (p:Breaker {name: coalesce($power, '')})
+OPTIONAL MATCH (g:Valve {name: coalesce($gas, ''), supply: 'gas'})
+WITH room, c, h, p, g, [x IN [
+    CASE WHEN coalesce($cold, '') = '' THEN null WHEN c IS NULL THEN 'cold:supply' WHEN c IN seen THEN 'cold:loop' END,
+    CASE WHEN coalesce($hot, '') = '' THEN null WHEN h IS NULL THEN 'hot:supply' WHEN h IN seen THEN 'hot:loop' END,
+    CASE WHEN coalesce($power, '') = '' THEN null WHEN p IS NULL THEN 'power:supply' WHEN p IN seen THEN 'power:loop' END,
+    CASE WHEN coalesce($gas, '') = '' THEN null WHEN g IS NULL THEN 'gas:supply' WHEN g IN seen THEN 'gas:loop' END
+  ] WHERE x IS NOT NULL] AS bad
+WITH room, c, h, p, g, bad, CASE WHEN size(bad) = 0 THEN 'ok' WHEN any(x IN bad WHERE x ENDS WITH 'loop') THEN 'loop' ELSE 'supply' END AS why
+FOREACH (_ IN CASE WHEN why = 'ok' THEN [1] ELSE [] END |
+  MERGE (f:Fixture {name: $name})
+  SET f.kind = $kind, f.critical = $critical, f.heater = $heater,
+      f.needs = [x IN [['cold', $cold], ['hot', $hot], ['power', $power], ['gas', $gas]] WHERE coalesce(x[1], '') <> '' | x[0]])
+WITH room, c, h, p, g, bad, why
+OPTIONAL MATCH (f:Fixture {name: $name})
 OPTIONAL MATCH (f)-[old:WATER_FROM|HOT_FROM|POWER_FROM|GAS_FROM|IN]->()
-WITH f, room, collect(old) AS olds
-FOREACH (r IN olds | DELETE r)
-CREATE (f)-[:IN]->(room)
-WITH f
-OPTIONAL MATCH (c:Valve {name: $cold, supply: 'water'})
-OPTIONAL MATCH (h:Valve {name: $hot, supply: 'hot'})
-OPTIONAL MATCH (p:Breaker {name: $power})
-OPTIONAL MATCH (g:Valve {name: $gas, supply: 'gas'})
-FOREACH (_ IN CASE WHEN c IS NULL THEN [] ELSE [1] END | CREATE (f)-[:WATER_FROM]->(c))
-FOREACH (_ IN CASE WHEN h IS NULL THEN [] ELSE [1] END | CREATE (f)-[:HOT_FROM]->(h))
-FOREACH (_ IN CASE WHEN p IS NULL THEN [] ELSE [1] END | CREATE (f)-[:POWER_FROM]->(p))
-FOREACH (_ IN CASE WHEN g IS NULL THEN [] ELSE [1] END | CREATE (f)-[:GAS_FROM]->(g))
-RETURN f.name AS name
+WITH room, c, h, p, g, bad, why, f, collect(old) AS olds
+FOREACH (r IN CASE WHEN why = 'ok' THEN olds ELSE [] END | DELETE r)
+FOREACH (_ IN CASE WHEN why = 'ok' THEN [1] ELSE [] END | CREATE (f)-[:IN]->(room))
+FOREACH (_ IN CASE WHEN why = 'ok' AND c IS NOT NULL THEN [1] ELSE [] END | CREATE (f)-[:WATER_FROM]->(c))
+FOREACH (_ IN CASE WHEN why = 'ok' AND h IS NOT NULL THEN [1] ELSE [] END | CREATE (f)-[:HOT_FROM]->(h))
+FOREACH (_ IN CASE WHEN why = 'ok' AND p IS NOT NULL THEN [1] ELSE [] END | CREATE (f)-[:POWER_FROM]->(p))
+FOREACH (_ IN CASE WHEN why = 'ok' AND g IS NOT NULL THEN [1] ELSE [] END | CREATE (f)-[:GAS_FROM]->(g))
+RETURN $name AS name, why, bad

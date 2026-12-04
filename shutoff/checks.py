@@ -6,11 +6,11 @@ STOP_QUERY = {'water': 'stop-leak', 'cold': 'stop-leak', 'hot': 'stop-leak', 'po
 WANT = {'cold': ['cold'], 'hot': ['hot'], 'power': ['power'], 'gas': ['gas']}   # 'water' = not sure which: every feed
 FAMILY = {'water': ('cold', 'hot'), 'cold': ('cold', 'hot'), 'hot': ('cold', 'hot'), 'power': ('power',),
           'gas': ('gas',)}
-GAP_QUERIES = ['gap-no-path', 'gap-no-path-power', 'gap-no-path-gas', 'gap-no-feed']
+GAP_QUERIES = ['gap-no-path', 'gap-no-path-power', 'gap-no-path-gas']
 
 
 def no_path(conn):
-    """Every (fixture, feed) whose feed never reaches a main of its own supply, and fixtures with no feed at all."""
+    """Every (fixture, feed) whose feed never reaches a main of its own supply."""
     return [(r['name'], r['supply']) for q in GAP_QUERIES for r in store.ask(conn, q)]
 
 
@@ -21,6 +21,7 @@ def gaps(conn):
         'unused': [r['name'] for r in store.ask(conn, 'gap-unused')],
         'no_picture': [r['name'] for r in store.ask(conn, 'gap-no-picture')],
         'mixed_critical': [r['name'] for r in store.ask(conn, 'gap-mixed-critical')],
+        'missing_feed': sorted({name for name, _ in missing_feeds(conn)}),
     }
 
 
@@ -28,6 +29,17 @@ def counts(conn):
     nodes = {r['label']: r['n'] for r in store.ask(conn, 'node-counts')}
     links = {r['type']: r['n'] for r in store.ask(conn, 'link-counts')}
     return nodes, links
+
+
+def missing_feeds(conn):
+    """Every (fixture, feed) the record says the fixture should have but that has no link, and (fixture, None) for a
+    fixture with no feed at all."""
+    return [(r['name'], r['supply']) for r in store.ask(conn, 'gap-no-feed')]
+
+
+def needs_of(conn):
+    """{fixture: the feeds it should have}. A fixture with no list falls back to the feeds it has."""
+    return {r['name']: list(r['needs']) for r in store.ask(conn, 'fixtures') if r['needs']}
 
 
 def controls(conn):
@@ -65,33 +77,57 @@ def goes_off(conn, control, info=None, feeds=None):
 def stop(conn, fixture, supply='water'):
     """What stops this fixture's supply. supply: cold, hot, power, gas, or water (a leak, not sure if hot or cold).
 
-    Returns {'feeds': {feed: nearest control}, 'options': [...], 'nearest_each': [...]}. Each option names the feeds it
-    cuts, the feeds that stay (with the control they still come from), the route from the fixture up to it for each
-    feed it cuts (as Relate returned it), and what else goes off. Only a control that cuts every wanted feed is an
-    option. Ties go to the control that turns off fewer things."""
+    Returns {'feeds', 'want', 'options', 'parts', 'lead', 'unresolved'}:
+    - feeds: {feed: the control it comes from}, for the linked feeds of this supply.
+    - want: the feeds to cut. Not sure means every water feed the record says the fixture should have.
+    - options: single controls that cut every wanted feed, nearest first; ties go to fewer things off.
+    - parts: for each wanted feed, the nearest control on it (with the same details as an option).
+    - lead: the answer to show first. A full single control if there is one, else the nearest control of each feed
+      together (controls, cuts, goes_off, parts). None when a wanted feed has no link in the record.
+    - unresolved: the wanted feeds with no link in the record; then no answer can confirm a full shutoff."""
     rows = store.ask(conn, STOP_QUERY[supply], fixture=fixture)
     info = controls(conn)
     feeds = feeds_of(conn)
     have = feeds.get(fixture, {})
     mine = {f: have[f] for f in ('cold', 'hot', 'power', 'gas') if f in have and f in FAMILY[supply]}
+    need = [f for f in needs_of(conn).get(fixture, sorted(mine)) if f in FAMILY[supply]]
+    want = WANT.get(supply) or sorted(set(need) | set(mine), key=('cold', 'hot', 'power', 'gas').index)
     by = {}
     for r in rows:
         o = by.setdefault(r['control'], dict(control=r['control'], main=bool(r['main']), routes={}, links={}, steps={}))
         f = FEED[r['feed']]
         o['routes'][f], o['links'][f], o['steps'][f] = r['route'], r['links'], r['steps']
-    want = WANT.get(supply) or sorted(mine)
-    out = []
-    for o in by.values():
-        if not all(f in o['routes'] for f in want):
-            continue
+
+    def full(o, of):
         c = info[o['control']]
-        off = goes_off(conn, o['control'], info, feeds)
-        out.append(dict(o, steps=max(o['steps'][f] for f in want), cuts=sorted(o['routes']), room=c['room'],
-                        picture=c['picture'], spot=c['spot'], slot=c['slot'],
-                        remains={f: mine[f] for f in sorted(mine) if f not in o['routes']}, goes_off=off))
+        return dict(o, steps=max(o['steps'][f] for f in of), cuts=sorted(o['routes']), room=c['room'],
+                    picture=c['picture'], spot=c['spot'], slot=c['slot'],
+                    remains={f: mine[f] for f in sorted(mine) if f not in o['routes']},
+                    goes_off=goes_off(conn, o['control'], info, feeds))
+    unresolved = [f for f in want if f not in mine]
+    out = [full(o, want) for o in by.values() if not unresolved and all(f in o['routes'] for f in want)]
     out.sort(key=lambda o: (o['steps'], len(o['goes_off']), o['control']))
-    nearest = [mine[f] for f in ('cold', 'hot', 'power', 'gas') if f in mine and f in want]
-    return dict(feeds=mine, options=out, nearest_each=nearest if len(nearest) > 1 else [])
+    parts = []
+    for f in want:
+        if f in mine and mine[f] in by:
+            parts.append(full(by[mine[f]], [f]))
+    lead = None
+    if not unresolved and out:
+        lead = dict(out[0], controls=[out[0]['control']])
+    elif not unresolved and len(parts) == len(want) > 1 and len({p['control'] for p in parts}) == len(parts):
+        lost = {}
+        for p in parts:
+            for x in p['goes_off']:
+                y = lost.setdefault(x['name'], dict(x, lost=[]))
+                y['lost'] = sorted(set(y['lost']) | set(x['lost']))
+        off = [dict(x, keeps=sorted(f for f in feeds.get(x['name'], {}) if f not in x['lost'])) for x in lost.values()]
+        lead = dict(controls=[p['control'] for p in parts], cuts=list(want), remains={}, parts=parts,
+                    goes_off=sorted(off, key=lambda x: x['name']))
+    elif len(want) == 1 and parts:
+        lead = dict(parts[0], controls=[parts[0]['control']])
+    nearest = [p['control'] for p in parts]
+    return dict(feeds=mine, want=want, options=out, parts=parts, lead=lead, unresolved=unresolved,
+                nearest_each=nearest if len(nearest) > 1 and len(set(nearest)) == len(nearest) else [])
 
 
 def away(conn):

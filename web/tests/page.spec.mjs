@@ -80,7 +80,8 @@ test('the shower: each feed cut on its own, and the valve that cuts both', async
   await page.click('[data-feed="water"]');
   await page.click('[data-pick="pair"]');
   await expect(page.locator('.do span')).toHaveText(['upstairs cold branch', 'hot main out']);
-  await expect(page.locator('.cuts')).toHaveText('Cuts cold water and hot water.');
+  await expect(page.locator('.cuts')).toHaveText('Together they cut cold water and hot water.');
+  await expect(page.locator('img.card')).toHaveCount(2);
 });
 
 test('what feeds this: the ordered route Relate returns, shower to heater to breaker', async ({ page }) => {
@@ -134,6 +135,9 @@ test('freeze test: a runaway query is stopped and the page still answers', async
 
 test('my house: photo, exact spot, two feeds, change, remove, comes back after a reload, export and import', async ({ page }) => {
   test.setTimeout(120000);
+  // every request the page makes while an owner builds a house goes to the page's own address
+  const away = [];
+  page.on('request', (r) => { const u = new URL(r.url()); if (!['data:', 'blob:'].includes(u.protocol) && u.origin !== 'http://127.0.0.1:5174') away.push(r.url()); });
   await open(page);
   await page.click('[data-tab="mine"]');
   await page.click('#go-mine');
@@ -156,6 +160,7 @@ test('my house: photo, exact spot, two feeds, change, remove, comes back after a
   await ready();
   await page.fill('#f-fixture input[name=name]', 'Water heater');
   await page.selectOption('#f-fixture select[name=kind]', 'appliance');
+  await page.check('#f-fixture input[name=heater]');
   await page.selectOption('#f-fixture select[name=cold]', 'water-main');
   await page.click('#f-fixture button');
   await status('Saved water heater.');
@@ -206,6 +211,7 @@ test('my house: photo, exact spot, two feeds, change, remove, comes back after a
   expect(cli(['import', file, '--to', path.join(dir, 'mine')])).toContain('1 photo');
   const out = JSON.parse(cli(['--store', path.join(dir, 'mine'), 'check', '--json']));
   expect(out.nodes).toEqual({ Room: 1, Valve: 2, Fixture: 2, Picture: 1 });
+  expect(out.gaps.missing_feed).toEqual([]);
   expect(out.links).toEqual({ IN: 4, WATER_FROM: 2, HOT_FROM: 2, SHOWS: 1 });
   expect(fs.readdirSync(path.join(dir, 'mine-pictures'))).toEqual(['water-main-photo.jpg']);
   // remove a control: two taps; the tub keeps only its cold feed
@@ -226,6 +232,167 @@ test('my house: photo, exact spot, two feeds, change, remove, comes back after a
   await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
   await page.click('#go-demo');
   await expect(page.locator('#which')).toHaveText('Demo house (invented)');
+  expect(away).toEqual([]);
+});
+
+test('first setup: four steps tick off as the owner adds a room, a main with spot and photo, a fixture, then practises', async ({ page }) => {
+  test.setTimeout(120000);
+  await open(page);
+  await page.click('[data-tab="mine"]');
+  await page.click('#go-mine');
+  await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+  await page.click('[data-tab="mine"]');
+  const ready = () => page.waitForSelector('#panel[data-busy="0"] #f-room');
+  await ready();
+  const done = () => page.locator('#setup li.done').evaluateAll((l) => l.map((x) => x.dataset.step));
+  expect(await done()).toEqual([]);
+  await page.fill('#f-room input[name=name]', 'Basement');
+  await page.click('#f-room button');
+  await expect(page.locator('#status')).toHaveText('Saved basement.');
+  await ready();
+  expect(await done()).toEqual(['room']);
+  await page.fill('#f-control input[name=name]', 'Water main');
+  await page.check('#f-control input[name=main]');
+  await page.fill('#f-control input[name=spot]', 'behind the furnace');
+  await page.setInputFiles('#f-control input[name=photo]', { name: 'v.png', mimeType: 'image/png', buffer: PNG });
+  await page.click('#f-control button');
+  await expect(page.locator('#status')).toHaveText('Saved water main.');
+  await ready();
+  expect(await done()).toEqual(['room', 'main']);
+  await page.fill('#f-fixture input[name=name]', 'Laundry tub');
+  await page.selectOption('#f-fixture select[name=cold]', 'water-main');
+  await page.click('#f-fixture button');
+  await expect(page.locator('#status')).toHaveText('Saved laundry tub.');
+  await ready();
+  expect(await done()).toEqual(['room', 'main', 'fixture']);
+  await page.click('#practice');
+  await expect(page.locator('.do span')).toHaveText('water main');
+  await page.click('[data-tab="mine"]');
+  await ready();
+  await expect(page.locator('#setup')).toHaveCount(0);
+  await expect(page.locator('#setup-done')).toHaveText('First setup done. Your house answers the same questions as the demo.');
+  await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+});
+
+// Build a small own house in the page: the tap's cold comes from the street main, its hot from a heater on a well.
+// No single valve cuts both. Each valve has a photo.
+async function ownHouse(page) {
+  await open(page);
+  await page.click('[data-tab="mine"]');
+  await page.click('#go-mine');
+  await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+  await page.click('[data-tab="mine"]');
+  const ready = () => page.waitForSelector('#panel[data-busy="0"] #f-room');
+  const status = (t) => expect(page.locator('#status')).toHaveText(t);
+  await ready();
+  await page.fill('#f-room input[name=name]', 'Kitchen');
+  await page.click('#f-room button');
+  await status('Saved kitchen.');
+  for (const [name, supply, main, from] of [['Street main', 'water', true, ''], ['Well main', 'water', true, '']]) {
+    await ready();
+    await page.fill('#f-control input[name=name]', name);
+    await page.selectOption('#f-control select[name=supply]', supply);
+    if (main) await page.check('#f-control input[name=main]');
+    await page.fill('#f-control input[name=spot]', `${name}, by the wall`);
+    await page.setInputFiles('#f-control input[name=photo]', { name: 'v.png', mimeType: 'image/png', buffer: PNG });
+    await page.click('#f-control button');
+    await status(`Saved ${name.toLowerCase()}.`);
+  }
+  await ready();
+  await page.fill('#f-fixture input[name=name]', 'Heater');
+  await page.check('#f-fixture input[name=heater]');
+  await page.selectOption('#f-fixture select[name=cold]', 'well-main');
+  await page.click('#f-fixture button');
+  await status('Saved heater.');
+  await ready();
+  await page.fill('#f-control input[name=name]', 'Heater out');
+  await page.selectOption('#f-control select[name=supply]', 'hot');
+  await page.selectOption('#f-control select[name=from]', 'heater');
+  await page.setInputFiles('#f-control input[name=photo]', { name: 'v.png', mimeType: 'image/png', buffer: PNG });
+  await page.click('#f-control button');
+  await status('Saved heater out.');
+  await ready();
+  await page.fill('#f-fixture input[name=name]', 'Tap');
+  await page.selectOption('#f-fixture select[name=kind]', 'tap');
+  await page.selectOption('#f-fixture select[name=cold]', 'street-main');
+  await page.selectOption('#f-fixture select[name=hot]', 'heater-out');
+  await page.click('#f-fixture button');
+  await status('Saved tap.');
+  await ready();
+  return { ready, status };
+}
+
+test('not sure: when no single valve cuts both feeds, both valves lead, each with its photo; a lost feed cannot be confirmed', async ({ page }) => {
+  test.setTimeout(120000);
+  const { ready, status } = await ownHouse(page);
+  await page.click('#mylist [data-fx="tap"]');
+  await expect(page.locator('.do span')).toHaveText(['street main', 'heater out']);
+  await expect(page.locator('.cuts')).toHaveText('Together they cut cold water and hot water.');
+  await expect(page.locator('img.card')).toHaveCount(2);
+  // the hot side alone: one valve
+  await page.click('[data-feed="hot"]');
+  await expect(page.locator('[data-feed="hot"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.do span')).toHaveText(['heater out']);
+  // a hot valve's "Fed by" list offers the heater, never another fixture
+  await page.click('[data-tab="mine"]');
+  await ready();
+  await page.selectOption('#f-control select[name=supply]', 'hot');
+  const offered = await page.locator('#f-control select[name=from] option:not([disabled])').evaluateAll((o) => o.map((x) => x.value));
+  expect(offered).toEqual(['', 'heater-out', 'heater']);
+  // remove the hot valve: the tap should have hot water, so a full shutoff cannot be confirmed
+  await page.click('[data-del-ctl="heater-out"]');
+  await page.click('[data-del-ctl="heater-out"]');
+  await status('Removed heater out.');
+  await ready();
+  await page.click('#mylist [data-fx="tap"]');
+  await expect(page.locator('.unresolved')).toHaveText('Cannot confirm a full shutoff. No hot water feed in the record.');
+  await page.click('[data-tab="gaps"]');
+  await expect(page.locator('#panel')).toContainText('tap');
+  await expect(page.locator('#panel')).toContainText('No hot water feed in the record');
+  await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+});
+
+test('a feed that makes a loop is refused and the old feeds stay', async ({ page }) => {
+  test.setTimeout(120000);
+  const { ready, status } = await ownHouse(page);
+  const links = () => page.evaluate(() => window.shutoff.ask('supply-links').then((r) => r.map((x) => `${x.from} ${x.type} ${x.to}`).sort()));
+  const before = await links();
+  // the heater's hot water from its own hot valve: a loop
+  await page.click('[data-edit-fx="heater"]');
+  await ready();
+  await page.selectOption('#f-fixture select[name=hot]', 'heater-out');
+  await page.click('#f-fixture button');
+  await status('Not saved: that feed would make a loop.');
+  expect(await links()).toEqual(before);
+  await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+});
+
+test('a saved file with an error leaves the old house and its photos', async ({ page }) => {
+  test.setTimeout(120000);
+  const { ready, status } = await ownHouse(page);
+  const counts = JSON.parse(await page.locator('body').getAttribute('data-counts'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shutoff-'));
+  const file = path.join(dir, 'broken.cypher');
+  fs.writeFileSync(file, "CREATE (:Room {name: 'attic', floor: 'upper'});\nCREATE (:Room {name: );\n");
+  await page.setInputFiles('#f-import input[name=file]', file);
+  await page.click('#f-import button');
+  await expect(page.locator('#status')).toHaveText(/^That file did not open\. Your house is unchanged\./);
+  await page.reload();
+  await page.waitForSelector('body[data-ready="1"]');
+  expect(JSON.parse(await page.locator('body').getAttribute('data-counts'))).toEqual(counts);
+  await page.click('#mylist [data-ctl="street-main"]');
+  await expect(page.locator('img.card')).toHaveAttribute('src', /^data:image\/jpeg;base64,/);
+  fs.rmSync(dir, { recursive: true, force: true });
+  await page.evaluate(() => window.shutoff.raw('MATCH (n) DETACH DELETE n'));
+});
+
+test('the emergency screen says what the main does not feed, from the record', async ({ page }) => {
+  await open(page);
+  await page.click('#leak');
+  await expect(page.locator('.do span')).toHaveText('water main');
+  await expect(page.locator('#panel')).not.toContainText('All the water');
+  await expect(page.locator('#panel .warn')).toHaveText('Not linked to the main in the record, so it may stay on: garden tap.');
+  await expect(page.locator('#panel .spot')).toContainText('blue wheel handle');
 });
 
 test('phone: nothing spills off a 360 px screen, buttons are big enough, a tap zooms then answers', async ({ browser }) => {
@@ -249,13 +416,12 @@ test('phone: nothing spills off a 360 px screen, buttons are big enough, a tap z
   await ctx.close();
 });
 
-test('offline: after one visit the page works with no network', async ({ browser }) => {
+test('offline: once the page says "Available offline", it works with no network', async ({ browser }) => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await open(page);
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.reload();
-  await page.waitForSelector('body[data-ready="1"]');
+  // the page says so only when every file of the build is in the cache
+  await expect(page.locator('#netstate')).toHaveText('Available offline', { timeout: 20000 });
   await ctx.setOffline(true);
   await page.reload();
   await page.waitForSelector('body[data-ready="1"]', { timeout: 20000 });

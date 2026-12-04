@@ -93,8 +93,12 @@ def write_house(conn, house):
                   a=b['name'], p=b['panel'])
         x('UNWIND $rows AS r MATCH (p:Panel {name: r.panel}), (b:Breaker {name: r.breaker}) '
           'CREATE (p)-[:POWER_FROM]->(b)', rows=house['panel_feeds'])
-        x('UNWIND $rows AS r CREATE (:Fixture {name: r.name, kind: r.kind, critical: r.critical})',
-          rows=house['fixtures'])
+        heaters = {h['fixture'] for h in house['hot_sources']}
+        # needs: the feeds the record says each fixture should have, so a lost feed shows up as a gap
+        rows = [dict(f, heater=f['name'] in heaters, needs=[{'water': 'cold'}.get(s, s) for s in ('water', 'hot', 'power', 'gas')
+                                                          if s in f['feeds']]) for f in house['fixtures']]
+        x('UNWIND $rows AS r CREATE (:Fixture {name: r.name, kind: r.kind, critical: r.critical, heater: r.heater, '
+          'needs: r.needs})', rows=rows)
         x('UNWIND $rows AS r MATCH (f:Fixture {name: r.name}), (room:Room {name: r.room}) CREATE (f)-[:IN]->(room)',
           rows=house['fixtures'])
         for f in house['fixtures']:
@@ -138,6 +142,8 @@ def dump(conn):
 
 
 def _lit(v):
+    if isinstance(v, (list, tuple)):
+        return '[' + ', '.join(_lit(x) for x in v) + ']'
     if isinstance(v, bool):
         return 'true' if v else 'false'
     if isinstance(v, (int, float)):

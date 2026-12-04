@@ -2,6 +2,7 @@
   <title>furnace gas cock: gas valve in the utility room</title>
   <rect width="420" height="300" rx="18" fill="#fbf7ef"/>
   <rect x="8" y="8" width="404" height="284" rx="14" fill="none" stroke="#d9a400" stroke-width="6"/>
+  <text x="28" y="29" font-size="12" font-weight="700" letter-spacing="1" fill="#6b7280">ILLUSTRATION</text>
   
   <rect x="40" y="132" width="340" height="34" rx="6" fill="#d9a400" stroke="#1d2433" stroke-width="4"/>
   <rect x="176" y="118" width="68" height="62" rx="10" fill="#d8d2c4" stroke="#1d2433" stroke-width="4"/>

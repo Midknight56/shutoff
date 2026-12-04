@@ -39,7 +39,7 @@ try {
     // my house: a photo of the valve (the drawn card of the demo's water main stands in for a phone photo)
     const card = await browser.newPage({ viewport: { width: 400, height: 300 } });
     await card.goto(base.replace(/index\.html.*$/, 'pictures/water-main.svg'));
-    const photo = await card.screenshot({ clip: { x: 60, y: 40, width: 280, height: 150 } });
+    const photo = await card.screenshot({ clip: { x: 60, y: 48, width: 280, height: 142 } });
     await card.close();
     await d.click('[data-tab="mine"]'); await d.click('#go-mine');
     await d.waitForSelector('#panel[data-busy="0"] #f-room');
@@ -52,9 +52,9 @@ try {
       await d.click(`${form} button`); await d.waitForTimeout(400); };
     await add('#f-room', [['name', 'Basement'], ['floor', 'basement']]);
     await add('#f-room', [['name', 'Kitchen'], ['floor', 'ground']]);
-    await add('#f-control', [['name', 'Water main'], ['main', true], ['room', 'basement'], ['spot', 'behind the furnace, blue lever'], ['photo', photo]]);
-    await add('#f-fixture', [['name', 'Water heater'], ['kind', 'appliance'], ['room', 'basement'], ['cold', 'water-main']]);
-    await add('#f-control', [['name', 'Heater out'], ['supply', 'hot'], ['room', 'basement'], ['from', 'water-heater'], ['spot', 'top of the heater, red handle']]);
+    await add('#f-control', [['name', 'Water main'], ['main', true], ['room', 'basement'], ['spot', 'behind the furnace, blue wheel handle'], ['photo', photo]]);
+    await add('#f-fixture', [['name', 'Water heater'], ['kind', 'appliance'], ['heater', true], ['room', 'basement'], ['cold', 'water-main']]);
+    await add('#f-control', [['name', 'Heater out'], ['supply', 'hot'], ['room', 'basement'], ['from', 'water-heater'], ['spot', 'top of the heater, red wheel handle']]);
     await add('#f-control', [['name', 'Sink cold stop'], ['room', 'kitchen'], ['from', 'water-main'], ['spot', 'under the sink, left']]);
     await add('#f-fixture', [['name', 'Kitchen tap'], ['kind', 'tap'], ['room', 'kitchen'], ['cold', 'sink-cold-stop'], ['hot', 'heater-out']]);
     await d.waitForSelector('#panel[data-busy="0"] #f-room');

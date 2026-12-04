@@ -10,7 +10,7 @@ const LINK = { cold: 'WATER_FROM', hot: 'HOT_FROM', power: 'POWER_FROM', gas: 'G
 const FAMILY = { water: ['cold', 'hot'], power: ['power'], gas: ['gas'] };
 const FEED_WORDS = { cold: 'cold water', hot: 'hot water', power: 'power', gas: 'gas' };
 const STOP = { water: 'stop-leak', power: 'stop-power', gas: 'stop-gas' };
-const GAP_QUERIES = ['gap-no-path', 'gap-no-path-power', 'gap-no-path-gas', 'gap-no-feed'];
+const GAP_QUERIES = ['gap-no-path', 'gap-no-path-power', 'gap-no-path-gas'];
 const LIMIT_MS = 2000;
 
 const params = new URLSearchParams(location.search);
@@ -303,6 +303,7 @@ function offLabel(x) {
 const supplyWord = (s) => (s === 'water' ? 'water' : s === 'power' ? 'power' : 'gas');
 
 async function pickFixture(name, feed = 'water') {
+  if (db.mode === 'mine') localStorage.setItem('shutoff-practised', '1');
   const have = state.feeds[name] || {};
   let supply = state.supply;
   let note = '';
@@ -315,8 +316,13 @@ async function pickFixture(name, feed = 'water') {
   }
   showTab('answer');
   const mine = FAMILY[supply].filter((f) => have[f]);
-  if (mine.length < 2) feed = 'water';
-  const want = supply === 'water' && feed !== 'water' ? [feed] : mine;
+  // the feeds the record says this fixture should have; a lost one cannot be cut, so no answer is complete
+  const fx = state.byName[name] || {};
+  const need = [...new Set([...(fx.needs || []).filter((f) => FAMILY[supply].includes(f)), ...mine])]
+    .sort((a, b) => ['cold', 'hot', 'power', 'gas'].indexOf(a) - ['cold', 'hot', 'power', 'gas'].indexOf(b));
+  if (need.length < 2) feed = 'water';
+  const want = supply === 'water' && feed !== 'water' ? [feed] : need;
+  const unresolved = want.filter((f) => !have[f]);
   const rows = await safe(() => db.ask(STOP[supply], { fixture: name }));
   if (!rows) return;
   if (!rows.length || !mine.length) {
@@ -334,9 +340,9 @@ async function pickFixture(name, feed = 'water') {
   const all = Object.values(by);
   for (const o of all) {
     o.cuts = Object.keys(o.routes).sort();
-    o.full = want.every((f) => o.routes[f]);
+    o.full = !unresolved.length && want.every((f) => o.routes[f]);
     o.remains = mine.filter((f) => !o.routes[f]);
-    o.near = Math.max(...want.map((f) => o.steps[f] ?? 0));
+    o.near = Math.max(...want.filter((f) => o.steps[f] !== undefined).map((f) => o.steps[f]), 0);
     o.off = await goesOff(o.control);
   }
   // nearest first; a tie goes to the one that turns off fewer things, then by name
@@ -344,7 +350,7 @@ async function pickFixture(name, feed = 'water') {
   const options = all.filter((o) => o.full).sort(order);
   const partial = all.filter((o) => !o.full).sort((a, b) => Math.min(...Object.values(a.steps)) - Math.min(...Object.values(b.steps)) || a.control.localeCompare(b.control));
   let pair = null;
-  if (want.length > 1) {
+  if (want.length > 1 && !unresolved.length) {
     const ctl = want.map((f) => have[f]).filter((c) => by[c]);
     if (ctl.length === want.length && new Set(ctl).size === ctl.length) {
       const offs = ctl.map((c) => by[c].off);
@@ -358,11 +364,13 @@ async function pickFixture(name, feed = 'water') {
         off = Object.values(m).map((x) => ({ ...x, keeps: Object.keys(state.feeds[x.name] || {}).filter((f) => !x.lost.includes(f)).sort() }))
           .sort((a, b) => a.name.localeCompare(b.name));
       }
-      pair = { control: 'pair', controls: ctl, off, cuts: [...want], remains: [], main: false,
+      pair = { control: 'pair', controls: ctl, off, cuts: [...want], remains: [], main: false, full: true,
         paths: want.map((f) => ({ route: by[have[f]].routes[f], links: by[have[f]].links[f] })) };
     }
   }
-  state.selected = { name, supply, feed, mine, want, options, partial, pair, note, pick: (options[0] || partial[0]).control };
+  // lead with a single valve that cuts every feed; else with the nearest valve of each feed together
+  const pick = options[0] ? options[0].control : pair ? 'pair' : partial[0].control;
+  state.selected = { name, supply, feed, mine, want, unresolved, options, partial, pair, note, pick };
   renderAnswer();
 }
 
@@ -373,6 +381,7 @@ function optionOf(s, name) {
 
 function cutsText(s, o) {
   const cut = o.cuts.filter((f) => s.mine.includes(f));
+  if (o.controls) return `<p class="cuts">Together they cut ${andList(cut.map((f) => FEED_WORDS[f]))}.</p>`;
   const stays = o.remains.map((f) => `${cap(FEED_WORDS[f])} still comes from ${words(state.feeds[s.name][f])}.`).join(' ');
   if (!o.remains.length) return `<p class="cuts">Cuts ${andList(cut.map((f) => FEED_WORDS[f]))}.</p>`;
   const short = s.want.some((f) => !o.cuts.includes(f));
@@ -425,9 +434,10 @@ function renderAnswer() {
     ${s.note ? `<p class="note">${s.note}</p>` : ''}
     <p class="for">${what} <b>${words(s.name)}</b></p>
     ${choose}${feedsLine}
+    ${s.unresolved.length ? `<p class="unresolved">Cannot confirm a full shutoff. ${s.unresolved.map((f) => `No ${FEED_WORDS[f]} feed in the record.`).join(' ')}</p>` : ''}
     <h2 class="do">${verb} ${ctl.map((c) => `<span>${words(c)}</span>`).join(' and ')}</h2>
     ${cutsText(s, o)}
-    ${ctl.length === 1 ? whereText(ctl[0]) + pictureOf(ctl[0]) : ctl.map((c) => `<h3>${words(c)}</h3>${whereText(c)}`).join('')}
+    ${ctl.length === 1 ? whereText(ctl[0]) + pictureOf(ctl[0]) : ctl.map((c) => `<h3>${words(c)}</h3>${whereText(c)}${pictureOf(c)}`).join('')}
     ${offText(o.off)}
     ${pairHint}
     <div class="chips" role="group" aria-label="Every control on its feeds, nearest first">${chips}</div>
@@ -554,7 +564,7 @@ async function renderAway() {
     <h3>Close</h3><ul class="todo">${plan.close.map((n) => `<li><label><input type="checkbox"> ${words(n)}</label></li>`).join('')}</ul>
     <h3>Switch off</h3><ul class="todo">${plan.off.map((n) => `<li><label><input type="checkbox"> ${words(n)}</label></li>`).join('')}</ul>
     <h3>Keep on</h3><ul class="keep">${plan.keep.map((n) => `<li>${words(n)}</li>`).join('')}</ul>
-    <p class="safety">Gas: leave it as it is. If it is closed, a licensed gas fitter turns it back on.</p>`);
+    <p class="safety">Gas: leave it as it is.</p>`);
   light([], [], []);
 }
 
@@ -567,18 +577,24 @@ async function renderGaps() {
       unused: (await db.ask('gap-unused')).map((r) => r.name),
       pic: (await db.ask('gap-no-picture')).map((r) => r.name),
       mixed: (await db.ask('gap-mixed-critical')).map((r) => r.name),
+      missing: await db.ask('gap-no-feed'),
     };
   });
   if (!g) return;
-  const total = g.path.length + g.unused.length + g.pic.length + g.mixed.length;
+  const lost = {};
+  for (const r of g.missing) (lost[r.name] ||= []).push(r.supply ? FEED_WORDS[FEED[r.supply]] : null);
+  const total = g.path.length + g.unused.length + g.pic.length + g.mixed.length + Object.keys(lost).length;
   const sec = (title, why, list) => list.length ? `<h3>${title}</h3><p class="why">${why}</p><div class="findrow">${list
     .map((n) => `<button class="find gap" data-gap="${n}">${words(n)}</button>`).join('')}</div>` : '';
   renderPanel(`<h2>${total ? `${total} gaps in the record` : 'No gaps in the record'}</h2>
-    ${sec('No way back to a main', 'A feed with no line back to a main of its own supply, or no feed at all.', g.path)}
+    ${sec('No way back to a main', 'A feed with no line back to a main of its own supply.', g.path)}
     ${sec('Feeds nothing', 'A valve or breaker with nothing under it. Spare, or a missing line?', g.unused)}
     ${sec('No picture', 'Take a photo so the next person knows what to look for.', g.pic)}
-    ${sec('Critical beside ordinary', 'A critical thing shares a breaker. A trip on one plug stops it too.', g.mixed)}`);
-  light([], [], [], [...g.path, ...g.unused, ...g.pic, ...g.mixed].map((n) => panelOf(n) || n));
+    ${sec('Critical beside ordinary', 'A critical thing shares a breaker. A trip on one plug stops it too.', g.mixed)}
+    ${Object.keys(lost).length ? `<h3>Missing a feed</h3><p class="why">A fixture with no feed at all, or without a feed the record says it should have.</p>
+      <ul class="missing">${Object.entries(lost).map(([n, l]) => `<li><button class="find gap" data-gap="${n}">${words(n)}</button>
+      ${l[0] ? l.map((x) => `No ${x} feed in the record.`).join(' ') : 'No feed in the record.'}</li>`).join('')}</ul>` : ''}`);
+  light([], [], [], [...g.path, ...g.unused, ...g.pic, ...g.mixed, ...Object.keys(lost)].map((n) => panelOf(n) || n));
   for (const b of document.querySelectorAll('[data-gap]')) b.addEventListener('click', () => {
     const n = b.dataset.gap;
     if (state.byName[n]?.kind2 === 'Fixture') pickFixture(n); else pickControl(n);
@@ -624,10 +640,25 @@ async function drawMine(token) {
   const ff = ef ? state.feeds[ef.name] || {} : {};
   const of = (pred) => ctls.filter(pred).map((c) => c.name);
   const feedSel = (label, key, list) => `<label>${label} <select name="${key}"><option value="">none</option>${opt(list, ff[key] || '')}</select></label>`;
+  // first setup: a room, the main valve with its spot and photo, one fixture, then one practice lookup
+  const mainV = ctls.find((c) => c.kind === 'Valve' && c.main && c.supply === 'water');
+  const steps = [
+    ['room', 'Add a room.', rooms.length > 0],
+    ['main', 'Add the water main, with its exact spot and a photo.', !!(mainV && mainV.spot && mainV.picture)],
+    ['fixture', 'Add one fixture and pick where its water comes from.', state.fixtures.some((f) => state.feeds[f.name])],
+    ['practice', 'Practise: tap the fixture and find its valve.', localStorage.getItem('shutoff-practised') === '1'],
+  ];
+  const fed = state.fixtures.find((f) => state.feeds[f.name]);
+  const setup = steps.every((x) => x[2])
+    ? '<p id="setup-done" class="why">First setup done. Your house answers the same questions as the demo.</p>'
+    : `<section class="setup"><h3>First setup</h3><ol id="setup">${steps.map(([k, t, ok]) =>
+      `<li data-step="${k}"${ok ? ' class="done"' : ''}>${t}${k === 'practice' && fed && !ok
+        ? ` <button type="button" id="practice" class="ghost">Practise with ${words(fed.name)}</button>` : ''}</li>`).join('')}</ol></section>`;
   const upFor = ec ? (ec.kind === 'Breaker' ? of((c) => c.kind === 'Breaker' && c.name !== ec.name)
-    : ec.supply === 'hot' ? [...of((c) => c.supply === 'hot' && c.name !== ec.name), ...state.fixtures.map((f) => f.name)]
+    : ec.supply === 'hot' ? [...of((c) => c.supply === 'hot' && c.name !== ec.name), ...state.fixtures.filter((f) => f.heater).map((f) => f.name)]
       : of((c) => c.kind === 'Valve' && c.supply === ec.supply && c.name !== ec.name)) : [...ctls.map((c) => c.name), ...state.fixtures.map((f) => f.name)];
   renderPanel(`<h2>My house</h2>
+    ${setup}
     <form id="f-room" class="form"><h3>Add a room</h3>
       <label>Name <input name="name" required maxlength="40" placeholder="kitchen"></label>
       <label>Floor <select name="floor"><option>basement</option><option selected>ground</option><option>upper</option><option>outside</option></select></label>
@@ -641,7 +672,7 @@ async function drawMine(token) {
       <label>Fed by <select name="from"><option value="">nothing (a main)</option>${upFor.map((n) => {
         const t = state.byName[n] || {};
         const now = ec && state.feeds[ec.name] ? Object.values(state.feeds[ec.name])[0] : '';
-        return `<option value="${n}" data-k="${t.kind2 || ''}" data-s="${t.supply || ''}"${n === now ? ' selected' : ''}>${words(n)}</option>`;
+        return `<option value="${n}" data-k="${t.kind2 || ''}" data-s="${t.supply || ''}" data-h="${t.heater ? 1 : ''}"${n === now ? ' selected' : ''}>${words(n)}</option>`;
       }).join('')}</select></label>
       <label>Exact spot <input name="spot" maxlength="120" placeholder="under the sink, left side" value="${ec && ec.spot ? esc(ec.spot) : ''}"></label>
       <label>Photo <input name="photo" type="file" accept="image/*" capture="environment"></label>
@@ -651,6 +682,7 @@ async function drawMine(token) {
       <label>Name <input name="name" required maxlength="40" placeholder="kitchen tap" ${ef ? `value="${ef.name}" readonly` : ''}></label>
       <label>Kind <select name="kind">${Object.keys(ICONS).map((k) => `<option${ef && ef.kind === k ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
       <label class="tick"><input type="checkbox" name="critical" ${ef && ef.critical ? 'checked' : ''}> Must not lose power</label>
+      <label class="tick"><input type="checkbox" name="heater" ${ef && ef.heater ? 'checked' : ''}> It heats water (a water heater)</label>
       <label>Room <select name="room" required>${opt(rooms, ef ? ef.room : '')}</select></label>
       ${feedSel('Cold water from', 'cold', of((c) => c.kind === 'Valve' && c.supply === 'water'))}
       ${feedSel('Hot water from', 'hot', of((c) => c.kind === 'Valve' && c.supply === 'hot'))}
@@ -678,7 +710,7 @@ async function drawMine(token) {
     for (const o of f.from.options) {
       if (!o.value) continue;
       const ok = k === 'Breaker' ? o.dataset.k === 'Breaker'
-        : sup === 'hot' ? (o.dataset.k === 'Valve' && o.dataset.s === 'hot') || o.dataset.k === 'Fixture'
+        : sup === 'hot' ? (o.dataset.k === 'Valve' && o.dataset.s === 'hot') || (o.dataset.k === 'Fixture' && o.dataset.h === '1')
           : o.dataset.k === 'Valve' && o.dataset.s === sup;
       o.hidden = !ok; o.disabled = !ok;
       if (!ok && o.selected) f.from.value = '';
@@ -706,6 +738,7 @@ async function drawMine(token) {
       : await safe(() => db.ask('add-control', { name, kind: d.kind, supply: d.kind === 'Breaker' ? 'power' : d.supply,
         main: !!d.main, room: d.room, from: d.from || '', spot }));
     if (!r) return;
+    if (!r[0] || r[0].why !== 'ok') { setStatus(refused(r[0] && r[0].why)); return; }
     const photo = fd.get('photo');
     if (photo && photo.size) {
       const file = await safe(() => shrink(photo));
@@ -717,18 +750,24 @@ async function drawMine(token) {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target));
     const name = slug(d.name);
-    if (await safe(() => db.ask('save-fixture', { name, kind: d.kind, critical: !!d.critical, room: d.room,
-      cold: d.cold || '', hot: d.hot || '', power: d.power || '', gas: d.gas || '' }))) done(name);
+    const r = await safe(() => db.ask('save-fixture', { name, kind: d.kind, critical: !!d.critical, heater: !!d.heater,
+      room: d.room, cold: d.cold || '', hot: d.hot || '', power: d.power || '', gas: d.gas || '' }));
+    if (!r) return;
+    if (!r[0] || r[0].why !== 'ok') { setStatus(refused(r[0] && r[0].why)); return; }
+    done(name);
   });
   $('#f-import').addEventListener('submit', async (e) => {
     e.preventDefault();
     const file = new FormData(e.target).get('file');
     const text = await file.text();
-    const r = await db.send({ op: 'script', text }, 10000);
-    if (!r.ok) { setStatus(`That file did not open: ${r.error}`); return; }
+    const backup = await safe(seedText);
+    if (backup === null) return;
+    const r = await db.send({ op: 'script', text, backup }, 10000);
+    if (!r.ok) { setStatus(`That file did not open. Your house is unchanged. (${r.error})`); return; }
     setStatus(`Opened ${file.name}.`);
     await refresh(); showTab('mine'); renderMine();
   });
+  $('#practice')?.addEventListener('click', () => pickFixture(fed.name));
   $('#cancel-ctl')?.addEventListener('click', () => { state.editCtl = null; renderMine(); });
   $('#cancel-fx')?.addEventListener('click', () => { state.editFx = null; renderMine(); });
   for (const b of document.querySelectorAll('[data-edit-ctl]')) b.addEventListener('click', () => { state.editCtl = b.dataset.editCtl; state.editFx = null; renderMine(); });
@@ -761,6 +800,16 @@ async function seedText() {
   }
   for (const l of links) out.push(`MATCH (a:${l.a_label} {name: ${lit(l.a)}}), (b:${l.b_label} {name: ${lit(l.b)}}) CREATE (a)-[:${l.type}]->(b);`);
   return out.join('\n') + '\n';
+}
+
+// Why a save was refused, in words. The query checks the feed in the same statement and changes nothing.
+function refused(why) {
+  return {
+    loop: 'Not saved: that feed would make a loop.',
+    supply: 'Not saved: that feed is the wrong supply. Hot water comes from a hot valve or a water heater; cold water and gas from a valve of the same supply; power from a breaker.',
+    missing: 'Not saved: that feed is not in the record.',
+    taken: 'Not saved: that name is taken.',
+  }[why] || 'Not saved.';
 }
 
 async function exportHouse() {
@@ -808,6 +857,9 @@ $('#leak').addEventListener('click', async () => {
   state.selected = null;
   const main = state.controls.find((c) => c.kind === 'Valve' && c.main && c.supply === 'water');
   const off = main ? await goesOff(main.name) : [];
+  // water fixtures with no recorded way back to the main: the main may not stop them, so say so
+  const loose = await safe(() => db.ask('gap-no-path'));
+  const notFed = loose ? [...new Set(loose.map((r) => r.name))] : null;
   if (main) light([], [], [main.name]);
   renderPanel(`<h2 class="urgent">Tap the thing that leaks.</h2>
     <p>You get the valve that stops it, and how much of the house goes off with it.</p>
@@ -815,7 +867,10 @@ $('#leak').addEventListener('click', async () => {
     <p class="do small"><span>${words(main.name)}</span>, ${words(main.room)}</p>
     ${main.spot ? `<p class="spot">${esc(main.spot)}</p>` : ''}
     ${main.picture ? `<img class="card" src="${main.picture}" alt="Picture of ${words(main.name)}">` : ''}
-    ${offText(off, 'All the water goes off: ')}` : '<p class="warn">No water main in the record yet.</p>'}`);
+    ${offText(off, 'Closing it: ')}
+    ${notFed === null ? '<p class="warn">Could not check what the main does not feed.</p>' : notFed.length
+      ? `<p class="warn">Not linked to the main in the record, so it may stay on: ${andList(notFed.map(words))}.</p>` : ''}`
+    : '<p class="warn">No water main in the record yet.</p>'}`);
 });
 
 // For tests and for anyone at the console: run one statement through the same watchdog.
@@ -829,5 +884,9 @@ window.shutoff = { raw: (q, p) => db.raw(q, p), ask: (n, p) => db.ask(n, p), res
   } catch (e) {
     setStatus(`The house did not load: ${e.message || e}`);
   }
-  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js');
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('sw.js');
+    // ready = the service worker is active, which it only becomes after every file of the build is in the cache
+    navigator.serviceWorker.ready.then(() => { const n = $('#netstate'); n.textContent = 'Available offline'; n.hidden = false; });
+  }
 })();
