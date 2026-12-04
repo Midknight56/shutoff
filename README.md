@@ -10,7 +10,7 @@ Try it: **https://midknight56.github.io/shutoff/** (no sign in, no key, works of
 
 **Relate and connected context.** A house is four supply graphs in one: water, hot water, power and gas, each a chain from a main to a fixture. "What stops this leak" is a bounded walk up the chain ([queries/01-stop-leak.cypher](queries/01-stop-leak.cypher)). "What goes off" is a walk down ([queries/04-goes-off.cypher](queries/04-goes-off.cypher)). The answer for the upstairs shower crosses two supplies in 4 steps: shower, hot valve, water heater, heater breaker, main breaker. Relate runs in all three of its forms here: a folder of notes (`store/house/`), one `.rl` file (`store/house.rl`) and the WebAssembly build in the page, which keeps your own house in the browser's durable `opfs://` store.
 
-**Functionality and completeness.** 173 things and 303 links in the demo house, 24 query files, a CLI with 8 commands, and a page that answers every question with no server. 59 Python tests and 8 browser tests pass. The page restarts its engine when a question takes over 2 seconds, and a test proves it.
+**Functionality and completeness.** 173 things and 303 links in the demo house, 24 query files, a CLI with 8 commands, and a page that answers every question with no server. 58 Python tests and 8 browser tests pass. The page restarts its engine when a question takes over 2 seconds, and a test proves it.
 
 **Usefulness.** In the bad minute you need one answer: which valve. The nearest valve keeps the rest of the house running: the kitchen tap's own stop turns off 2 things, the main turns off 15. A house sitter or the next owner gets the same answers with the picture of each valve. The Gaps list shows what the record is missing before you need it.
 
