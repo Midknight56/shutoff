@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" width="420" height="300" font-family="system-ui, sans-serif">
+  <title>dishwasher circuit: 15 amp breaker, slot 4 in the utility room</title>
+  <rect width="420" height="300" rx="18" fill="#fbf7ef"/>
+  <rect x="8" y="8" width="404" height="284" rx="14" fill="none" stroke="#1f9d74" stroke-width="6"/>
+  <text x="28" y="29" font-size="12" font-weight="700" letter-spacing="1" fill="#6b7280">ILLUSTRATION</text>
+  
+  <rect x="130" y="34" width="160" height="150" rx="8" fill="#ece6d8" stroke="#1d2433" stroke-width="4"/>
+  <text x="142" y="63" text-anchor="end" font-size="13" fill="#1d2433">2</text><rect x="150" y="50" width="120" height="16" rx="3" fill="#d8d2c4" stroke="#1d2433" stroke-width="2"/><rect x="204" y="53" width="20" height="10" rx="2" fill="#1d2433"/><text x="142" y="85" text-anchor="end" font-size="13" fill="#1d2433">3</text><rect x="150" y="72" width="120" height="16" rx="3" fill="#d8d2c4" stroke="#1d2433" stroke-width="2"/><rect x="204" y="75" width="20" height="10" rx="2" fill="#1d2433"/><text x="142" y="107" text-anchor="end" font-size="13" fill="#1d2433">4</text><rect x="150" y="94" width="120" height="16" rx="3" fill="#1f9d74" stroke="#1d2433" stroke-width="4"/><rect x="196" y="97" width="20" height="10" rx="2" fill="#1d2433"/><text x="142" y="129" text-anchor="end" font-size="13" fill="#1d2433">5</text><rect x="150" y="116" width="120" height="16" rx="3" fill="#d8d2c4" stroke="#1d2433" stroke-width="2"/><rect x="204" y="119" width="20" height="10" rx="2" fill="#1d2433"/><text x="142" y="151" text-anchor="end" font-size="13" fill="#1d2433">6</text><rect x="150" y="138" width="120" height="16" rx="3" fill="#d8d2c4" stroke="#1d2433" stroke-width="2"/><rect x="204" y="141" width="20" height="10" rx="2" fill="#1d2433"/><text x="142" y="173" text-anchor="end" font-size="13" fill="#1d2433">7</text><rect x="150" y="160" width="120" height="16" rx="3" fill="#d8d2c4" stroke="#1d2433" stroke-width="2"/><rect x="204" y="163" width="20" height="10" rx="2" fill="#1d2433"/>
+  <path d="M292 102 l22 -10 v20 z" fill="#1f9d74"/>
+  <text x="28" y="222" font-size="26" font-weight="800" fill="#1d2433">dishwasher circuit</text>
+  <text x="28" y="250" font-size="17" fill="#1d2433">15 amp breaker, slot 4, utility room</text>
+  <text x="28" y="276" font-size="17" font-weight="700" fill="#1f9d74">Push the switch to OFF.</text>
+</svg>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-palette="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1b2d">
+<meta name="description" content="Tap what is leaking. See the valve or breaker that stops it, its picture, and what else goes off.">
+<title>Shutoff</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1 class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v4H3z"/><circle cx="12" cy="7" r="4"/><path d="M11 3h2v6h-2z"/></svg>Shutoff</h1>
+  <div class="supplies" role="group" aria-label="Supply">
+    <button class="sup" data-supply="water" aria-pressed="true">Water</button>
+    <button class="sup" data-supply="power" aria-pressed="false">Power</button>
+    <button class="sup" data-supply="gas" aria-pressed="false">Gas</button>
+  </div>
+  <button id="leak" class="leak">Something is leaking</button>
+</header>
+<main class="layout">
+  <section class="stage" aria-label="The house">
+    <p class="stagehead"><span id="hint" class="hint">Tap what is leaking.</span><span id="which" class="which-house">Demo house (invented)</span><span id="netstate" class="netstate" hidden></span></p>
+    <div id="drawing" class="drawing"></div>
+    <div id="mylist" class="mylist" hidden></div>
+    <button id="whole" class="whole" hidden>Whole house</button>
+    <p id="status" class="status" role="status"></p>
+  </section>
+  <aside class="side">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="answer" aria-selected="true">Answer</button>
+      <button role="tab" data-tab="find" aria-selected="false">Find</button>
+      <button role="tab" data-tab="away" aria-selected="false">Away</button>
+      <button role="tab" data-tab="gaps" aria-selected="false">Gaps</button>
+      <button role="tab" data-tab="mine" aria-selected="false">My house</button>
+    </nav>
+    <div id="panel" class="panel" aria-live="polite"></div>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
