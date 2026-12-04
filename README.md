@@ -186,6 +186,7 @@ Relate's own MCP server opens the house read only, with no code of ours:
 ### Tests
 
 ```text
+pip install -r requirements-dev.txt
 python -I tools/guard.py --mem-mb 1500 --secs 240 -- .venv\Scripts\python.exe -m pytest -q
 cd web && npx playwright test
 ```
